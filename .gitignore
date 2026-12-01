@@ -1,0 +1,10 @@
+node_modules
+dist
+dev-dist
+.env
+.firebase
+*.log
+DEFENSE.ru.md
+build.log
+preview.log
+dev.log

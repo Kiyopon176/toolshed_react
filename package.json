@@ -1,0 +1,28 @@
+{
+  "name": "toolshed",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "ToolShed — rent tools from your neighbours for your home projects",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "seed": "node --env-file=.env scripts/seed.mjs",
+    "gen:indexes": "node scripts/gen-indexes.mjs",
+    "gen:images": "node scripts/gen-images.mjs",
+    "gen:icons": "node scripts/gen-icons.mjs",
+    "deploy": "npm run build && firebase deploy"
+  },
+  "dependencies": {
+    "firebase": "11.0.2",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "react-router-dom": "6.28.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "4.3.4",
+    "vite": "5.4.11",
+    "vite-plugin-pwa": "0.21.1"
+  }
+}

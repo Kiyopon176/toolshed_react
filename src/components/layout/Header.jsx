@@ -5,6 +5,7 @@ import { useFavorites } from '../../context/FavoritesContext';
 import { useToast } from '../../context/ToastContext';
 import { useI18n } from '../../i18n/I18nContext';
 import { LanguageSwitcher } from './LanguageSwitcher';
+import { ThemeToggle } from './ThemeToggle';
 import { initialsOf } from '../../utils/format';
 
 const navClass = ({ isActive }) => `nav__link${isActive ? ' is-active' : ''}`;
@@ -74,6 +75,7 @@ export function Header() {
           </NavLink>
 
           <div className="nav__account">
+            <ThemeToggle />
             <LanguageSwitcher />
             {initializing ? (
               <span className="spinner spinner--sm" aria-label={t('nav.checkingSession')} />

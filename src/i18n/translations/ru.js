@@ -55,6 +55,7 @@ const ru = {
     signedOut: 'Вы вышли из аккаунта.',
     signOutFailed: 'Не удалось выйти. Попробуйте ещё раз.',
   },
+  theme: { toDark: 'Включить тёмную тему', toLight: 'Включить светлую тему' },
   footer: {
     tagline: '© 2026 ToolShed · Бери, а не покупай.',
     nav: 'Подвал',

@@ -19,6 +19,21 @@
   --c-success-50: #e6f4ec;
   --c-info: #2b6cb0;
   --c-info-50: #e8f1fb;
+  --c-primary-light: #3aa688;
+  --c-accent-text: #b45d12;
+  --c-danger-text: #8f2a1f;
+  --c-success-text: #22643f;
+  --c-warn-text: #7c5214;
+  --c-info-text: #1f4f82;
+  --c-rating: #b7791f;
+  --c-heart: #d6336c;
+  --c-overlay: rgba(255, 255, 255, 0.94);
+  --c-skeleton-hi: #f8f6f1;
+  --c-offline-bg: #f5f7f8;
+  --c-offline-border: #b2bec3;
+  --c-toast-bg: #1d2422;
+  --c-netbar: #2d3436;
+  --c-backdrop: rgba(20, 26, 24, 0.5);
 
   --radius-sm: 8px;
   --radius: 14px;
@@ -29,6 +44,65 @@
   --font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --header-h: 64px;
   color-scheme: light;
+}
+
+/* Dark theme: <html data-theme="dark"> is set by ThemeContext (and by the inline
+   script in index.html before React loads, so there is no light flash). */
+:root[data-theme='dark'] {
+  --c-bg: #111715;
+  --c-surface: #19211f;
+  --c-surface-2: #222c29;
+  --c-border: #2e3a36;
+  --c-text: #e5ece9;
+  --c-muted: #9aa9a4;
+  --c-primary: #2a8a70;
+  --c-primary-600: #6fd3b4;
+  --c-primary-50: #17322a;
+  --c-primary-light: #45b896;
+  --c-accent: #f0913a;
+  --c-accent-50: #382515;
+  --c-accent-text: #f6b46f;
+  --c-danger: #e0604f;
+  --c-danger-50: #3a1d19;
+  --c-danger-text: #ffb3a7;
+  --c-warn: #e0a43a;
+  --c-warn-50: #342812;
+  --c-warn-text: #f3cd85;
+  --c-success: #4cc48a;
+  --c-success-50: #142d1f;
+  --c-success-text: #9fe3bd;
+  --c-info: #6aa9ec;
+  --c-info-50: #16263b;
+  --c-info-text: #b3d3f7;
+  --c-rating: #f2c14e;
+  --c-heart: #ff6b9a;
+  --c-overlay: rgba(25, 33, 31, 0.92);
+  --c-skeleton-hi: #2b3633;
+  --c-offline-bg: #1c2325;
+  --c-offline-border: #3b4649;
+  --c-toast-bg: #2a3431;
+  --c-netbar: #070a09;
+  --c-backdrop: rgba(0, 0, 0, 0.62);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 18px 50px rgba(0, 0, 0, 0.55);
+  color-scheme: dark;
+}
+
+body,
+.card,
+.header,
+.input {
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body,
+  .card,
+  .header,
+  .input {
+    transition: none;
+  }
 }
 
 *,

@@ -42,7 +42,7 @@ button.chip:hover {
   position: absolute;
   left: 0.75rem;
   top: 0.75rem;
-  background: rgba(255, 255, 255, 0.92);
+  background: var(--c-overlay);
   border: none;
   font-weight: 600;
   font-size: 0.78rem;
@@ -69,7 +69,7 @@ button.chip:hover {
 
 .badge--accent {
   background: var(--c-accent-50);
-  color: #b45d12;
+  color: var(--c-accent-text);
 }
 
 .badge--status-planned,
@@ -81,7 +81,7 @@ button.chip:hover {
 .badge--status-in-progress,
 .badge--phase-active {
   background: var(--c-accent-50);
-  color: #b45d12;
+  color: var(--c-accent-text);
 }
 
 .badge--status-completed,
@@ -189,7 +189,7 @@ button.chip:hover {
 }
 
 .rating {
-  color: #b7791f;
+  color: var(--c-rating);
   font-weight: 700;
   font-size: 0.9rem;
 }
@@ -201,7 +201,7 @@ button.chip:hover {
   height: 38px;
   border-radius: 50%;
   border: none;
-  background: rgba(255, 255, 255, 0.95);
+  background: var(--c-overlay);
   box-shadow: var(--shadow-sm);
   font-size: 1.2rem;
   line-height: 1;
@@ -212,11 +212,11 @@ button.chip:hover {
 
 .fav-btn:hover {
   transform: scale(1.08);
-  color: #d6336c;
+  color: var(--c-heart);
 }
 
 .fav-btn.is-active {
-  color: #d6336c;
+  color: var(--c-heart);
 }
 
 .fav-btn--label {
@@ -242,7 +242,7 @@ button.chip:hover {
 }
 
 .skeleton {
-  background: linear-gradient(90deg, var(--c-surface-2) 25%, #f8f6f1 50%, var(--c-surface-2) 75%);
+  background: linear-gradient(90deg, var(--c-surface-2) 25%, var(--c-skeleton-hi) 50%, var(--c-surface-2) 75%);
   background-size: 200% 100%;
   animation: shimmer 1.2s infinite;
   border-radius: 6px;
@@ -344,8 +344,8 @@ button.chip:hover {
 }
 
 .state--offline {
-  border-color: #b2bec3;
-  background: #f5f7f8;
+  border-color: var(--c-offline-border);
+  background: var(--c-offline-bg);
 }
 
 .state__actions {
@@ -365,32 +365,32 @@ button.chip:hover {
 
 .alert--error {
   background: var(--c-danger-50);
-  color: #8f2a1f;
+  color: var(--c-danger-text);
   border-color: color-mix(in srgb, var(--c-danger) 25%, transparent);
 }
 
 .alert--success {
   background: var(--c-success-50);
-  color: #22643f;
+  color: var(--c-success-text);
   border-color: color-mix(in srgb, var(--c-success) 25%, transparent);
 }
 
 .alert--warning {
   background: var(--c-warn-50);
-  color: #7c5214;
+  color: var(--c-warn-text);
   border-color: color-mix(in srgb, var(--c-warn) 25%, transparent);
 }
 
 .alert--info {
   background: var(--c-info-50);
-  color: #1f4f82;
+  color: var(--c-info-text);
   border-color: color-mix(in srgb, var(--c-info) 25%, transparent);
   margin-bottom: 1rem;
 }
 
 .cached-banner {
   background: var(--c-warn-50);
-  color: #7c5214;
+  color: var(--c-warn-text);
   padding: 0.6rem 1rem;
   border-radius: var(--radius-sm);
   font-size: 0.9rem;
@@ -628,7 +628,7 @@ button.chip:hover {
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(20, 26, 24, 0.5);
+  background: var(--c-backdrop);
   display: grid;
   place-items: center;
   padding: 1rem;
@@ -710,7 +710,7 @@ button.chip:hover {
   gap: 0.75rem;
   padding: 0.8rem 0.9rem 0.8rem 1.1rem;
   border-radius: 12px;
-  background: #1d2422;
+  background: var(--c-toast-bg);
   color: #fff;
   box-shadow: var(--shadow-lg);
   font-size: 0.93rem;
@@ -869,7 +869,7 @@ button.chip:hover {
 .bar-list__fill {
   display: block;
   height: 100%;
-  background: linear-gradient(90deg, var(--c-primary), #3aa688);
+  background: linear-gradient(90deg, var(--c-primary), var(--c-primary-light));
   border-radius: 999px;
   transition: width 0.4s ease;
 }

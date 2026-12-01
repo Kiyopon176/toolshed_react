@@ -23,6 +23,7 @@ It is an installable **PWA** that keeps working offline with the data it already
 | **Dashboard** | 6 calculated statistics, 4 breakdowns (spending by category, rentals by status, project budgets, catalog by district). Period filter (all / 30 / 90 days). Every breakdown is clickable and opens the matching records |
 | **PWA** | Manifest with icons, Workbox service worker, precached app shell, runtime caching (cache-first images, stale-while-revalidate fonts), network-first data with Firestore's IndexedDB cache, offline page, online/offline indicator, update prompt |
 | **Multilingual** | English, Русский, Қазақша — header switcher, choice saved, first visit detects the browser language. Translations cover UI, validation and error messages, plural forms (Intl.PluralRules), and locale-aware dates and numbers. `<html lang>` is updated |
+| **Dark theme** | Follows the OS (`prefers-color-scheme`) or a manual toggle (☀️/🌙), saved per device. All colours are CSS custom properties, overridden under `[data-theme="dark"]`. An inline script in `index.html` applies the theme before React loads, so there is no flash. `theme-color` is updated |
 | **UI** | Responsive layout (mobile menu, fluid grids), accessible forms (labels, `aria-invalid`, `aria-describedby`), toasts, skeletons, empty, error and offline states, confirm dialogs |
 
 ---
@@ -84,7 +85,7 @@ src/
 ├── main.jsx                 # providers: Toast → Auth → Favorites → Router
 ├── App.jsx                  # route tree (nested routes, layouts, lazy pages, guards)
 ├── routes/RouteGuards.jsx   # ProtectedRoute, GuestOnlyRoute
-├── context/                 # global state: AuthContext, FavoritesContext, ToastContext
+├── context/                 # global state: AuthContext, FavoritesContext, ToastContext, ThemeContext
 ├── i18n/                    # I18nContext (useI18n hook), translate.js, translations/{en,ru,kk}.js
 ├── services/                # all data access & business operations (no React)
 │   ├── firebase.js          # Firebase init, Firestore with persistent IndexedDB cache

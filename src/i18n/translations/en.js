@@ -56,6 +56,7 @@ const en = {
     signedOut: 'You have been signed out.',
     signOutFailed: 'Could not sign out. Try again.',
   },
+  theme: { toDark: 'Switch to dark theme', toLight: 'Switch to light theme' },
   footer: {
     tagline: "© 2026 ToolShed · Borrow, don't buy.",
     nav: 'Footer',

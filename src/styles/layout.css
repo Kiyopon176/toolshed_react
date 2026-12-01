@@ -128,7 +128,7 @@
   width: 30px;
   height: 30px;
   border-radius: 50%;
-  background: linear-gradient(135deg, var(--c-primary), #2d9479);
+  background: linear-gradient(135deg, var(--c-primary), var(--c-primary-light));
   color: #fff;
   font-size: 0.75rem;
   font-weight: 700;
@@ -233,7 +233,7 @@
 }
 
 .net-status--offline {
-  background: #2d3436;
+  background: var(--c-netbar);
   color: #fff;
 }
 
@@ -351,4 +351,24 @@
   background: var(--c-surface);
   color: var(--c-primary-600);
   box-shadow: var(--shadow-sm);
+}
+
+/* ---------- Theme toggle ---------- */
+.theme-toggle {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--c-border);
+  background: var(--c-surface);
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform 0.15s, border-color 0.15s;
+}
+
+.theme-toggle:hover {
+  border-color: var(--c-primary);
+  transform: rotate(-12deg);
 }

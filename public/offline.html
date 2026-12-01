@@ -12,6 +12,10 @@
       h1 { font-size: 1.6rem; margin: .5rem 0; }
       p { color: #5f6b67; line-height: 1.55; }
       button { margin-top: 1rem; background: #1f6f5c; color: #fff; border: 0; border-radius: 999px; padding: .75rem 1.5rem; font: inherit; font-weight: 600; cursor: pointer; }
+      html[data-theme='dark'] body { background: #111715; color: #e5ece9; }
+      html[data-theme='dark'] .card { background: #19211f; border-color: #2e3a36; box-shadow: none; }
+      html[data-theme='dark'] p { color: #9aa9a4; }
+      html[data-theme='dark'] button { background: #2a8a70; }
     </style>
   </head>
   <body>
@@ -27,6 +31,11 @@
         ru: ['Нет подключения', 'ToolShed не может подключиться к сети, а эта страница ещё не сохранена. Подключитесь и попробуйте снова — уже открытые страницы работают офлайн.', 'Попробовать снова'],
         kk: ['Интернет жоқ', 'ToolShed желіге қосыла алмады, ал бұл бет әлі сақталмаған. Қосылып, қайталап көріңіз — бұрын ашқан беттер офлайн жұмыс істейді.', 'Қайталау'],
       };
+      try {
+        var pref = JSON.parse(localStorage.getItem('toolshed:theme')) || 'system';
+        var dark = pref === 'dark' || (pref !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+      } catch (e) {}
       try {
         var lang = JSON.parse(localStorage.getItem('toolshed:language')) || (navigator.language || '').slice(0, 2);
         if (dict[lang]) {

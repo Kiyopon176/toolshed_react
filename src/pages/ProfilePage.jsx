@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useFavorites } from '../context/FavoritesContext';
 import { useToast } from '../context/ToastContext';
+import { useI18n } from '../i18n/I18nContext';
 import { useRentals } from '../hooks/useRentals';
 import { useUserProfile } from '../hooks/useUserProfile';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
@@ -10,23 +11,19 @@ import { RentalList } from '../components/rentals/RentalList';
 import { FormField, SubmitButton } from '../components/ui/FormField';
 import { PageLoader, ErrorState, EmptyState, Alert } from '../components/ui/Feedback';
 import { StatCard } from '../components/ui/Stats';
-import { categoryOf, DISTRICTS } from '../services/models';
-import { PHASE_LABELS } from '../utils/rentalLogic';
+import { categoryIcon, DISTRICTS } from '../services/models';
+import { PHASES } from '../utils/rentalLogic';
 import { formatMoney, initialsOf } from '../utils/format';
 import { formatTimestamp } from '../utils/dates';
 import { dataErrorMessage } from '../services/firestoreHelpers';
 
-const TABS = [
-  { value: 'overview', label: 'Overview' },
-  { value: 'saved', label: 'Saved tools' },
-  { value: 'rentals', label: 'Rental history' },
-];
+const TABS = ['overview', 'saved', 'rentals'];
 
 function FavoriteRow({ fav, onRemove, onSaveNote }) {
+  const { t, tEnum } = useI18n();
   const [note, setNote] = useState(fav.note || '');
   const [saving, setSaving] = useState(false);
   const dirty = note !== (fav.note || '');
-  const c = categoryOf(fav.category);
   return (
     <li className="fav-row card">
       <img src={fav.image} alt="" width="72" height="48" className="fav-row__img" />
@@ -35,7 +32,8 @@ function FavoriteRow({ fav, onRemove, onSaveNote }) {
           {fav.name}
         </Link>
         <p className="muted small">
-          {c.icon} {c.label} · 📍 {fav.district} · {formatMoney(fav.pricePerDay)}/day
+          {categoryIcon(fav.category)} {tEnum('category', fav.category)} · 📍 {fav.district} · {formatMoney(fav.pricePerDay)}
+          {t('common.perDay')}
         </p>
         <form
           className="fav-row__note"
@@ -47,28 +45,40 @@ function FavoriteRow({ fav, onRemove, onSaveNote }) {
           }}
         >
           <label className="visually-hidden" htmlFor={`note-${fav.toolId}`}>
-            Note for {fav.name}
+            {t('profile.noteLabel', { name: fav.name })}
           </label>
-          <input id={`note-${fav.toolId}`} className="input input--sm" placeholder="Add a note, e.g. “for the fence in May”" value={note} maxLength={200} onChange={(e) => setNote(e.target.value)} />
-          {dirty && <SubmitButton loading={saving} className="btn btn--secondary btn--sm">Save note</SubmitButton>}
+          <input
+            id={`note-${fav.toolId}`}
+            className="input input--sm"
+            placeholder={t('profile.notePlaceholder')}
+            value={note}
+            maxLength={200}
+            onChange={(e) => setNote(e.target.value)}
+          />
+          {dirty && (
+            <SubmitButton loading={saving} className="btn btn--secondary btn--sm">
+              {t('profile.saveNote')}
+            </SubmitButton>
+          )}
         </form>
       </div>
       <button type="button" className="btn btn--ghost btn--sm btn--danger-text" onClick={() => onRemove(fav)}>
-        Remove
+        {t('common.remove')}
       </button>
     </li>
   );
 }
 
 export default function ProfilePage() {
-  useDocumentTitle('Profile');
+  const { t, tEnum } = useI18n();
+  useDocumentTitle(t('titles.profile'));
   const { user, updateProfile } = useAuth();
   const { favorites, loading: favLoading, error: favError, removeFavorite, updateNote } = useFavorites();
   const { notify } = useToast();
   const { rentals, loading, error, reload, busyId, returnRental, cancel } = useRentals();
   const [searchParams, setSearchParams] = useSearchParams();
-  const tab = TABS.some((t) => t.value === searchParams.get('tab')) ? searchParams.get('tab') : 'overview';
-  const phase = searchParams.get('phase') || '';
+  const tab = TABS.includes(searchParams.get('tab')) ? searchParams.get('tab') : 'overview';
+  const phase = PHASES.includes(searchParams.get('phase')) ? searchParams.get('phase') : '';
 
   const profile = useUserProfile();
   const [name, setName] = useState(user.displayName || '');
@@ -94,13 +104,13 @@ export default function ProfilePage() {
   const saveProfile = async (e) => {
     e.preventDefault();
     if (name.trim().length < 2) {
-      setProfileMsg({ type: 'error', text: 'Name must be at least 2 characters.' });
+      setProfileMsg({ type: 'error', text: 'validation.nameShort' });
       return;
     }
     setSaving(true);
     try {
       await updateProfile({ displayName: name.trim(), district });
-      setProfileMsg({ type: 'success', text: 'Profile saved.' });
+      setProfileMsg({ type: 'success', text: 'profile.savedMsg' });
     } catch (err) {
       setProfileMsg({ type: 'error', text: dataErrorMessage(err) });
     } finally {
@@ -117,18 +127,18 @@ export default function ProfilePage() {
         <div>
           <h1 className="h2">{user.displayName}</h1>
           <p className="muted">
-            {user.email} · member since {formatTimestamp(user.createdAt)}
+            {user.email} · {t('profile.memberSince', { date: formatTimestamp(user.createdAt) })}
           </p>
-          <p className="muted small">Last login: {formatTimestamp(user.lastLoginAt)}</p>
+          <p className="muted small">{t('profile.lastLogin', { date: formatTimestamp(user.lastLoginAt) })}</p>
         </div>
       </header>
 
-      <div className="tabs" role="tablist" aria-label="Profile sections">
-        {TABS.map((t) => (
-          <button key={t.value} type="button" role="tab" aria-selected={tab === t.value} className={`tab${tab === t.value ? ' is-active' : ''}`} onClick={() => setTab(t.value)}>
-            {t.label}
-            {t.value === 'saved' && <span className="tab__count">{favorites.length}</span>}
-            {t.value === 'rentals' && <span className="tab__count">{rentals.length}</span>}
+      <div className="tabs" role="tablist" aria-label={t('profile.tabsAria')}>
+        {TABS.map((value) => (
+          <button key={value} type="button" role="tab" aria-selected={tab === value} className={`tab${tab === value ? ' is-active' : ''}`} onClick={() => setTab(value)}>
+            {t(`profile.tabs.${value}`)}
+            {value === 'saved' && <span className="tab__count">{favorites.length}</span>}
+            {value === 'rentals' && <span className="tab__count">{rentals.length}</span>}
           </button>
         ))}
       </div>
@@ -136,32 +146,32 @@ export default function ProfilePage() {
       {tab === 'overview' && (
         <div className="profile-grid">
           <section className="card">
-            <h2 className="h4">Account</h2>
+            <h2 className="h4">{t('profile.account')}</h2>
             <form onSubmit={saveProfile} className="form" noValidate>
-              <FormField label="Display name" value={name} onChange={(e) => setName(e.target.value)} required />
-              <FormField as="select" label="Home district" value={district} onChange={(e) => setDistrict(e.target.value)} hint="Helps you find tools nearby.">
-                <option value="">Not set</option>
+              <FormField label={t('profile.displayName')} value={name} onChange={(e) => setName(e.target.value)} required />
+              <FormField as="select" label={t('profile.homeDistrict')} value={district} onChange={(e) => setDistrict(e.target.value)} hint={t('profile.districtHint')}>
+                <option value="">{t('profile.notSet')}</option>
                 {DISTRICTS.map((d) => (
                   <option key={d} value={d}>
                     {d}
                   </option>
                 ))}
               </FormField>
-              <FormField label="Email" value={user.email} readOnly disabled />
+              <FormField label={t('profile.email')} value={user.email} readOnly disabled />
               {profileMsg && <Alert type={profileMsg.type}>{profileMsg.text}</Alert>}
-              <SubmitButton loading={saving}>Save profile</SubmitButton>
+              <SubmitButton loading={saving}>{t('profile.save')}</SubmitButton>
             </form>
           </section>
           <section>
-            <h2 className="h4">Your activity</h2>
+            <h2 className="h4">{t('profile.activity')}</h2>
             <div className="stat-grid stat-grid--2">
-              <StatCard label="Rentals" value={stats.count} icon="🧾" />
-              <StatCard label="Total spent" value={formatMoney(stats.spent)} icon="💸" />
-              <StatCard label="Tools out now" value={stats.open} icon="🧰" tone={stats.open ? 'accent' : 'default'} />
-              <StatCard label="Saved tools" value={favorites.length} icon="♥" />
+              <StatCard label={t('profile.rentals')} value={stats.count} icon="🧾" />
+              <StatCard label={t('profile.totalSpent')} value={formatMoney(stats.spent)} icon="💸" />
+              <StatCard label={t('profile.toolsOut')} value={stats.open} icon="🧰" tone={stats.open ? 'accent' : 'default'} />
+              <StatCard label={t('profile.savedTools')} value={favorites.length} icon="♥" />
             </div>
             <p>
-              <Link to="/dashboard">Open full dashboard →</Link>
+              <Link to="/dashboard">{t('profile.fullDashboard')}</Link>
             </p>
           </section>
         </div>
@@ -169,11 +179,19 @@ export default function ProfilePage() {
 
       {tab === 'saved' && (
         <section>
-          {favLoading && <PageLoader label="Loading saved tools…" />}
+          {favLoading && <PageLoader label={t('profile.loadingSaved')} />}
           {favError && <ErrorState error={favError} />}
           {!favLoading && favorites.length === 0 && (
-            <EmptyState icon="♡" title="No saved tools" action={<Link to="/tools" className="btn btn--secondary">Browse tools</Link>}>
-              Tap the heart on any tool to keep it here.
+            <EmptyState
+              icon="♡"
+              title={t('profile.noSaved')}
+              action={
+                <Link to="/tools" className="btn btn--secondary">
+                  {t('common.browseTools')}
+                </Link>
+              }
+            >
+              {t('profile.noSavedText')}
             </EmptyState>
           )}
           <ul className="fav-list">
@@ -184,17 +202,17 @@ export default function ProfilePage() {
                 onRemove={async (fav) => {
                   try {
                     await removeFavorite(fav.toolId);
-                    notify(`Removed “${fav.name}”.`, 'info');
+                    notify({ key: 'profile.removedToast', params: { name: fav.name } }, 'info');
                   } catch (e) {
-                    notify(e.message, 'error');
+                    notify(dataErrorMessage(e), 'error');
                   }
                 }}
                 onSaveNote={async (toolId, note) => {
                   try {
                     await updateNote(toolId, note);
-                    notify('Note saved.');
+                    notify('profile.noteSaved');
                   } catch (e) {
-                    notify(e.message, 'error');
+                    notify(dataErrorMessage(e), 'error');
                   }
                 }}
               />
@@ -205,8 +223,8 @@ export default function ProfilePage() {
 
       {tab === 'rentals' && (
         <section>
-          <div className="chip-filter" role="group" aria-label="Filter rentals">
-            {['', ...Object.keys(PHASE_LABELS)].map((p) => (
+          <div className="chip-filter" role="group" aria-label={t('profile.filterAria')}>
+            {['', ...PHASES].map((p) => (
               <button
                 key={p || 'all'}
                 type="button"
@@ -214,14 +232,22 @@ export default function ProfilePage() {
                 aria-pressed={phase === p}
                 onClick={() => setSearchParams(p ? { tab: 'rentals', phase: p } : { tab: 'rentals' })}
               >
-                {p ? PHASE_LABELS[p] : 'All'}
+                {p ? tEnum('phase', p) : t('common.all')}
               </button>
             ))}
           </div>
-          {loading && !rentals.length && <PageLoader label="Loading rentals…" />}
+          {loading && !rentals.length && <PageLoader label={t('profile.loadingRentals')} />}
           {error && <ErrorState error={error} onRetry={reload} />}
           {!loading && !error && visibleRentals.length === 0 && (
-            <EmptyState icon="🧾" title={phase ? `No ${PHASE_LABELS[phase].toLowerCase()} rentals` : 'No rentals yet'} action={<Link to="/tools" className="btn btn--secondary">Find a tool</Link>} />
+            <EmptyState
+              icon="🧾"
+              title={phase ? t('profile.noPhaseRentals', { phase: tEnum('phase', phase) }) : t('profile.noRentals')}
+              action={
+                <Link to="/tools" className="btn btn--secondary">
+                  {t('common.findTool')}
+                </Link>
+              }
+            />
           )}
           {visibleRentals.length > 0 && <RentalList rentals={visibleRentals} busyId={busyId} onReturn={returnRental} onCancel={cancel} />}
         </section>

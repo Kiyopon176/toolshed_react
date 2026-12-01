@@ -1,3 +1,5 @@
+import { useI18n } from '../../i18n/I18nContext';
+
 export function StatCard({ label, value, hint, tone = 'default', icon }) {
   return (
     <div className={`stat-card stat-card--${tone}`}>
@@ -19,8 +21,9 @@ export function StatCard({ label, value, hint, tone = 'default', icon }) {
  * Horizontal bar breakdown. Each row is a button when `onSelect` is given,
  * so the dashboard can navigate to the matching records.
  */
-export function BarList({ items, format = (v) => v, onSelect, labelOf = (k) => k, emptyText = 'No data yet.' }) {
-  if (!items.length) return <p className="muted">{emptyText}</p>;
+export function BarList({ items, format = (v) => v, onSelect, labelOf = (k) => k, emptyText }) {
+  const { t } = useI18n();
+  if (!items.length) return <p className="muted">{emptyText || t('dashboard.noData')}</p>;
   const max = Math.max(...items.map((i) => i.value), 1);
   return (
     <ul className="bar-list">

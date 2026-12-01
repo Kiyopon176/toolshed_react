@@ -1,7 +1,9 @@
 import { useEffect, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
+import { useI18n } from '../../i18n/I18nContext';
 
 export function Modal({ open, title, onClose, children, size = 'md' }) {
+  const { t } = useI18n();
   const titleId = useId();
   const dialogRef = useRef(null);
 
@@ -31,7 +33,7 @@ export function Modal({ open, title, onClose, children, size = 'md' }) {
       >
         <header className="modal__header">
           <h2 id={titleId}>{title}</h2>
-          <button type="button" className="icon-btn" onClick={onClose} aria-label="Close">
+          <button type="button" className="icon-btn" onClick={onClose} aria-label={t('common.close')}>
             ×
           </button>
         </header>
@@ -42,13 +44,14 @@ export function Modal({ open, title, onClose, children, size = 'md' }) {
   );
 }
 
-export function ConfirmDialog({ open, title, message, confirmText = 'Confirm', danger, busy, onConfirm, onClose }) {
+export function ConfirmDialog({ open, title, message, confirmText, danger, busy, onConfirm, onClose }) {
+  const { t } = useI18n();
   return (
     <Modal open={open} title={title} onClose={onClose} size="sm">
       <p>{message}</p>
       <div className="modal__actions">
         <button type="button" className="btn btn--ghost" onClick={onClose} disabled={busy}>
-          Cancel
+          {t('common.cancel')}
         </button>
         <button
           type="button"
@@ -57,7 +60,7 @@ export function ConfirmDialog({ open, title, message, confirmText = 'Confirm', d
           disabled={busy}
           aria-busy={busy}
         >
-          {busy ? 'Working…' : confirmText}
+          {busy ? t('common.working') : confirmText || t('common.confirm')}
         </button>
       </div>
     </Modal>

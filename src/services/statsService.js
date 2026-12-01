@@ -2,11 +2,7 @@
 import { rentalPhase } from '../utils/rentalLogic';
 import { todayISO, addDays } from '../utils/dates';
 
-export const PERIODS = [
-  { value: 'all', label: 'All time' },
-  { value: '30', label: 'Last 30 days' },
-  { value: '90', label: 'Last 90 days' },
-];
+export const PERIODS = ['all', '30', '90']; // labels: enums.period.*
 
 export function filterByPeriod(rentals, period, today = todayISO()) {
   if (period === 'all') return rentals;

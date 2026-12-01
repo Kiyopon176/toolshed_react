@@ -1,9 +1,14 @@
 import { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react';
+import { useI18n } from '../i18n/I18nContext';
 
 const ToastContext = createContext(null);
 
-/** Global, lightweight notifications (success / error / info). */
+/**
+ * Global, lightweight notifications (success / error / info).
+ * `message` may be plain text, an i18n key or a { key, params } descriptor — it is translated at render time.
+ */
 export function ToastProvider({ children }) {
+  const { t } = useI18n();
   const [toasts, setToasts] = useState([]);
   const nextId = useRef(1);
 
@@ -25,10 +30,10 @@ export function ToastProvider({ children }) {
     <ToastContext.Provider value={value}>
       {children}
       <div className="toasts" role="status" aria-live="polite">
-        {toasts.map((t) => (
-          <div key={t.id} className={`toast toast--${t.type}`}>
-            <span>{t.message}</span>
-            <button type="button" className="toast__close" onClick={() => dismiss(t.id)} aria-label="Dismiss">
+        {toasts.map((toast) => (
+          <div key={toast.id} className={`toast toast--${toast.type}`}>
+            <span>{t(toast.message)}</span>
+            <button type="button" className="toast__close" onClick={() => dismiss(toast.id)} aria-label={t("common.close")}>
               ×
             </button>
           </div>

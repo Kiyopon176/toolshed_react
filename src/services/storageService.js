@@ -40,4 +40,5 @@ export const storageService = {
 export const STORAGE_KEYS = {
   guestFavorites: 'guest-favorites',
   recentlyViewed: 'recently-viewed',
+  language: 'language',
 };

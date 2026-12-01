@@ -1,7 +1,7 @@
 import { collection, doc, query, orderBy, where, addDoc, updateDoc, deleteDoc } from 'firebase/firestore';
 import { db } from './firebase';
 import { readDocs, readDoc, requireOnline } from './firestoreHelpers';
-import { NotFoundError } from './toolsService';
+import { NotFoundError, AppError } from './toolsService';
 
 /**
  * Projects API — the secondary entity with full CRUD.
@@ -55,7 +55,7 @@ export async function deleteProject(uid, projectId) {
     query(collection(db, 'rentals'), where('userId', '==', uid), where('projectId', '==', projectId), where('status', '==', 'booked')),
   );
   if (docs.length) {
-    throw new Error(`This project still has ${docs.length} open rental(s). Return or cancel them first.`);
+    throw new AppError('errors.openRentals', { count: docs.length });
   }
   await deleteDoc(doc(db, 'users', uid, 'projects', projectId));
 }

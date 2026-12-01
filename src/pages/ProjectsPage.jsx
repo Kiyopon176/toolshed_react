@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useProjects } from '../hooks/useProjects';
 import { useToast } from '../context/ToastContext';
+import { useI18n } from '../i18n/I18nContext';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { ProjectCard } from '../components/projects/ProjectCard';
 import { ProjectForm } from '../components/projects/ProjectForm';
@@ -12,7 +13,8 @@ import { dataErrorMessage } from '../services/firestoreHelpers';
 
 /** Secondary entity management: list, create, edit, delete projects. */
 export default function ProjectsPage() {
-  useDocumentTitle('My projects');
+  const { t, tEnum } = useI18n();
+  useDocumentTitle(t('titles.projects'));
   const { projects, loading, error, reload, create, update, remove, fromCache } = useProjects();
   const { notify } = useToast();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -37,13 +39,13 @@ export default function ProjectsPage() {
 
   const handleCreate = async (values) => {
     await create(values);
-    notify(`Project “${values.title}” created.`);
+    notify({ key: 'projects.createdToast', params: { title: values.title } });
     setParam('new', '');
   };
 
   const handleUpdate = async (values) => {
     await update(editing.id, values);
-    notify('Project updated.');
+    notify('projects.updatedToast');
     setEditing(null);
   };
 
@@ -51,7 +53,7 @@ export default function ProjectsPage() {
     setBusy(true);
     try {
       await remove(deleting.id);
-      notify(`Project “${deleting.title}” deleted.`, 'info');
+      notify({ key: 'projects.deletedToast', params: { title: deleting.title } }, 'info');
       setDeleting(null);
     } catch (e) {
       notify(dataErrorMessage(e), 'error', 6000);
@@ -61,20 +63,22 @@ export default function ProjectsPage() {
     }
   };
 
+  const tabs = [{ value: '', label: t('common.all') }, ...PROJECT_STATUSES.map((s) => ({ value: s, label: tEnum('projectStatus', s) }))];
+
   return (
     <div className="container">
       <header className="page-head">
         <div>
-          <h1>My projects</h1>
-          <p className="muted">Each project has a tool budget. Rentals are charged to it.</p>
+          <h1>{t('projects.title')}</h1>
+          <p className="muted">{t('projects.subtitle')}</p>
         </div>
         <button type="button" className="btn btn--primary" onClick={() => setParam('new', '1')}>
-          + New project
+          {t('projects.new')}
         </button>
       </header>
 
-      <div className="tabs" role="tablist" aria-label="Filter by status">
-        {[{ value: '', label: 'All' }, ...PROJECT_STATUSES].map((s) => (
+      <div className="tabs" role="tablist" aria-label={t('projects.filterAria')}>
+        {tabs.map((s) => (
           <button
             key={s.value}
             type="button"
@@ -90,22 +94,22 @@ export default function ProjectsPage() {
       </div>
 
       <CachedBanner show={fromCache} />
-      {loading && !projects.length && <PageLoader label="Loading projects…" />}
-      {error && <ErrorState error={error} onRetry={reload} title="Could not load projects" />}
+      {loading && !projects.length && <PageLoader label={t('projects.loading')} />}
+      {error && <ErrorState error={error} onRetry={reload} title={t('projects.loadError')} />}
       {!loading && !error && projects.length === 0 && (
         <EmptyState
           icon="🗂️"
-          title="No projects yet"
+          title={t('projects.emptyTitle')}
           action={
             <button type="button" className="btn btn--primary" onClick={() => setParam('new', '1')}>
-              Create your first project
+              {t('projects.createFirst')}
             </button>
           }
         >
-          Start with something like “Paint the kids’ room” and set a tool budget.
+          {t('projects.emptyText')}
         </EmptyState>
       )}
-      {!error && projects.length > 0 && visible.length === 0 && <EmptyState icon="🔎" title="No projects with this status" />}
+      {!error && projects.length > 0 && visible.length === 0 && <EmptyState icon="🔎" title={t('projects.noneWithStatus')} />}
 
       <div className="project-grid">
         {visible.map((p) => (
@@ -113,19 +117,19 @@ export default function ProjectsPage() {
         ))}
       </div>
 
-      <Modal open={creating} title="New project" onClose={() => setParam('new', '')}>
-        <ProjectForm onSubmit={handleCreate} onCancel={() => setParam('new', '')} submitText="Create project" />
+      <Modal open={creating} title={t('projects.newTitle')} onClose={() => setParam('new', '')}>
+        <ProjectForm onSubmit={handleCreate} onCancel={() => setParam('new', '')} submitText={t('projectForm.create')} />
       </Modal>
 
-      <Modal open={Boolean(editing)} title="Edit project" onClose={() => setEditing(null)}>
+      <Modal open={Boolean(editing)} title={t('projects.editTitle')} onClose={() => setEditing(null)}>
         {editing && <ProjectForm initial={editing} onSubmit={handleUpdate} onCancel={() => setEditing(null)} />}
       </Modal>
 
       <ConfirmDialog
         open={Boolean(deleting)}
-        title="Delete project?"
-        message={`“${deleting?.title}” will be permanently deleted. Projects with tools still out cannot be deleted.`}
-        confirmText="Delete"
+        title={t('projects.deleteTitle')}
+        message={t('projects.deleteMessage', { title: deleting?.title })}
+        confirmText={t('common.delete')}
         danger
         busy={busy}
         onConfirm={handleDelete}

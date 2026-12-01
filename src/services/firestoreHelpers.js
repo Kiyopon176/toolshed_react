@@ -39,15 +39,19 @@ export async function readDoc(ref) {
 /** Writes need a server round-trip to confirm success, so we refuse them clearly while offline. */
 export function requireOnline() {
   if (!navigator.onLine) {
-    throw new OfflineError('You are offline. Reconnect to save changes.');
+    throw new OfflineError('errors.offlineWrite');
   }
 }
 
-/** Readable message for Firestore errors. */
+/**
+ * Maps any error to an i18n descriptor ({ key, params }) — or the raw message
+ * for unexpected errors. Render it with `t(dataErrorMessage(err))`.
+ */
 export function dataErrorMessage(err) {
-  if (!err) return 'Unknown error';
-  if (err.name === 'OfflineError') return err.message;
-  if (err.code === 'permission-denied') return 'You do not have access to this data.';
-  if (err.code === 'unavailable') return 'The server is unreachable. Check your connection.';
-  return err.message || 'Something went wrong.';
+  if (!err) return 'errors.generic';
+  if (typeof err === 'string') return err;
+  if (err.i18n) return err.i18n;
+  if (err.code === 'permission-denied') return { key: 'errors.permission' };
+  if (err.code === 'unavailable') return { key: 'errors.unavailable' };
+  return err.message || 'errors.generic';
 }

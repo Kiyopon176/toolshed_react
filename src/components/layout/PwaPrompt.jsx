@@ -1,4 +1,5 @@
 import { useRegisterSW } from 'virtual:pwa-register/react';
+import { useI18n } from '../../i18n/I18nContext';
 
 /**
  * Registers the service worker and tells the user when
@@ -6,6 +7,7 @@ import { useRegisterSW } from 'virtual:pwa-register/react';
  *  - a new version was deployed (cache invalidation: old precache is replaced on reload).
  */
 export function PwaPrompt() {
+  const { t } = useI18n();
   const {
     offlineReady: [offlineReady, setOfflineReady],
     needRefresh: [needRefresh, setNeedRefresh],
@@ -25,15 +27,15 @@ export function PwaPrompt() {
 
   return (
     <div className="pwa-toast" role="alert">
-      <span>{needRefresh ? '🔄 A new version of ToolShed is available.' : '✅ ToolShed is ready to work offline.'}</span>
+      <span>{needRefresh ? t('pwa.newVersion') : t('pwa.offlineReady')}</span>
       <div className="pwa-toast__actions">
         {needRefresh && (
           <button type="button" className="btn btn--primary btn--sm" onClick={() => updateServiceWorker(true)}>
-            Update
+            {t('pwa.update')}
           </button>
         )}
         <button type="button" className="btn btn--ghost btn--sm" onClick={close}>
-          Close
+          {t('common.close')}
         </button>
       </div>
     </div>

@@ -22,6 +22,7 @@ It is an installable **PWA** that keeps working offline with the data it already
 | **Profile** | Account info, editable display name and home district, activity stats, saved tools, rental history filtered by status |
 | **Dashboard** | 6 calculated statistics, 4 breakdowns (spending by category, rentals by status, project budgets, catalog by district). Period filter (all / 30 / 90 days). Every breakdown is clickable and opens the matching records |
 | **PWA** | Manifest with icons, Workbox service worker, precached app shell, runtime caching (cache-first images, stale-while-revalidate fonts), network-first data with Firestore's IndexedDB cache, offline page, online/offline indicator, update prompt |
+| **Multilingual** | English, Русский, Қазақша — header switcher, choice saved, first visit detects the browser language. Translations cover UI, validation and error messages, plural forms (Intl.PluralRules), and locale-aware dates and numbers. `<html lang>` is updated |
 | **UI** | Responsive layout (mobile menu, fluid grids), accessible forms (labels, `aria-invalid`, `aria-describedby`), toasts, skeletons, empty, error and offline states, confirm dialogs |
 
 ---
@@ -65,6 +66,7 @@ npm run dev               # http://localhost:5173
 | `npm run gen:images` / `npm run gen:icons` | Generate the tool illustrations and the PWA icons |
 | `npm run deploy` | Build, then `firebase deploy` (hosting, rules, indexes, auth config) |
 | `node scripts/e2e-services.mjs` | End-to-end check of the whole data layer against Firebase (24 checks) |
+| `node scripts/check-i18n.mjs` | Checks that RU and KZ have exactly the same translation keys as EN |
 | `node --env-file=.env scripts/check-queries.mjs` | Smoke test that every search/filter/sort combination is indexed |
 
 ### Deploying to your own Firebase project
@@ -83,6 +85,7 @@ src/
 ├── App.jsx                  # route tree (nested routes, layouts, lazy pages, guards)
 ├── routes/RouteGuards.jsx   # ProtectedRoute, GuestOnlyRoute
 ├── context/                 # global state: AuthContext, FavoritesContext, ToastContext
+├── i18n/                    # I18nContext (useI18n hook), translate.js, translations/{en,ru,kk}.js
 ├── services/                # all data access & business operations (no React)
 │   ├── firebase.js          # Firebase init, Firestore with persistent IndexedDB cache
 │   ├── models.js            # documented data models (JSDoc typedefs) + enums

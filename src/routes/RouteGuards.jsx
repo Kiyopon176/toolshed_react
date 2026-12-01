@@ -1,12 +1,14 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { PageLoader } from '../components/ui/Feedback';
+import { useI18n } from '../i18n/I18nContext';
 
 /** Layout route: renders children only for signed-in users, otherwise redirects to /login. */
 export function ProtectedRoute() {
   const { isAuthenticated, initializing } = useAuth();
   const location = useLocation();
-  if (initializing) return <PageLoader label="Checking your session…" />;
+  const { t } = useI18n();
+  if (initializing) return <PageLoader label={t('feedback.checkingSession')} />;
   if (!isAuthenticated) {
     return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
   }
@@ -17,7 +19,8 @@ export function ProtectedRoute() {
 export function GuestOnlyRoute() {
   const { isAuthenticated, initializing } = useAuth();
   const location = useLocation();
-  if (initializing) return <PageLoader label="Checking your session…" />;
+  const { t } = useI18n();
+  if (initializing) return <PageLoader label={t('feedback.checkingSession')} />;
   if (isAuthenticated) return <Navigate to={location.state?.from || '/dashboard'} replace />;
   return <Outlet />;
 }

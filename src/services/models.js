@@ -88,65 +88,29 @@
  * @property {number} addedAt
  */
 
+// Enum values. Human-readable labels live in the i18n dictionaries
+// (i18n/translations/*.js → enums.*) and are rendered with `tEnum(group, value)`.
+
 export const CATEGORIES = [
-  { value: 'drills', label: 'Drills', icon: '🔩' },
-  { value: 'saws', label: 'Saws', icon: '🪚' },
-  { value: 'sanders', label: 'Sanders & Grinders', icon: '🧽' },
-  { value: 'garden', label: 'Garden', icon: '🌿' },
-  { value: 'ladders', label: 'Ladders', icon: '🪜' },
-  { value: 'cleaning', label: 'Cleaning', icon: '🧹' },
-  { value: 'painting', label: 'Painting', icon: '🎨' },
-  { value: 'measuring', label: 'Measuring', icon: '📏' },
-  { value: 'automotive', label: 'Automotive', icon: '🚗' },
-  { value: 'plumbing', label: 'Plumbing', icon: '🚰' },
+  { value: 'drills', icon: '🔩' },
+  { value: 'saws', icon: '🪚' },
+  { value: 'sanders', icon: '🧽' },
+  { value: 'garden', icon: '🌿' },
+  { value: 'ladders', icon: '🪜' },
+  { value: 'cleaning', icon: '🧹' },
+  { value: 'painting', icon: '🎨' },
+  { value: 'measuring', icon: '📏' },
+  { value: 'automotive', icon: '🚗' },
+  { value: 'plumbing', icon: '🚰' },
 ];
 
 export const DISTRICTS = ['Almaly', 'Bostandyk', 'Medeu', 'Auezov', 'Zhetysu', 'Nauryzbay'];
-
-export const CONDITIONS = [
-  { value: 'new', label: 'New' },
-  { value: 'excellent', label: 'Excellent' },
-  { value: 'good', label: 'Good' },
-  { value: 'fair', label: 'Fair' },
-];
-
-export const POWER_SOURCES = [
-  { value: 'corded', label: 'Corded' },
-  { value: 'battery', label: 'Battery' },
-  { value: 'gas', label: 'Petrol' },
-  { value: 'manual', label: 'Manual' },
-];
-
-export const PRICE_TIERS = [
-  { value: 'budget', label: 'Budget (< $8/day)' },
-  { value: 'standard', label: 'Standard ($8–18/day)' },
-  { value: 'premium', label: 'Premium (> $18/day)' },
-];
-
-export const SORT_OPTIONS = [
-  { value: 'createdAt-desc', label: 'Newest first' },
-  { value: 'pricePerDay-asc', label: 'Price: low to high' },
-  { value: 'pricePerDay-desc', label: 'Price: high to low' },
-  { value: 'rating-desc', label: 'Top rated' },
-  { value: 'nameLower-asc', label: 'Name A–Z' },
-  { value: 'nameLower-desc', label: 'Name Z–A' },
-];
-
+export const CONDITIONS = ['new', 'excellent', 'good', 'fair'];
+export const POWER_SOURCES = ['corded', 'battery', 'gas', 'manual'];
+export const PRICE_TIERS = ['budget', 'standard', 'premium'];
+export const SORT_OPTIONS = ['createdAt-desc', 'pricePerDay-asc', 'pricePerDay-desc', 'rating-desc', 'nameLower-asc', 'nameLower-desc'];
 export const PAGE_SIZES = [6, 12, 24];
+export const PROJECT_TYPES = ['renovation', 'repair', 'garden', 'build', 'cleaning'];
+export const PROJECT_STATUSES = ['planned', 'in-progress', 'completed'];
 
-export const PROJECT_TYPES = [
-  { value: 'renovation', label: 'Renovation' },
-  { value: 'repair', label: 'Repair' },
-  { value: 'garden', label: 'Garden' },
-  { value: 'build', label: 'Build / DIY' },
-  { value: 'cleaning', label: 'Cleaning' },
-];
-
-export const PROJECT_STATUSES = [
-  { value: 'planned', label: 'Planned' },
-  { value: 'in-progress', label: 'In progress' },
-  { value: 'completed', label: 'Completed' },
-];
-
-export const labelOf = (list, value) => list.find((x) => x.value === value)?.label ?? value;
-export const categoryOf = (value) => CATEGORIES.find((c) => c.value === value) ?? { value, label: value, icon: '🧰' };
+export const categoryIcon = (value) => CATEGORIES.find((c) => c.value === value)?.icon ?? '🧰';

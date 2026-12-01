@@ -44,9 +44,20 @@ export class NotFoundError extends Error {
 }
 
 export class OfflineError extends Error {
-  constructor(message = 'You are offline and this data has not been cached yet.') {
-    super(message);
+  /** @param {string} key  i18n key of the message */
+  constructor(key = 'errors.offline') {
+    super(key);
     this.name = 'OfflineError';
+    this.i18n = { key };
+  }
+}
+
+/** Error carrying an i18n descriptor, so the UI can show it in the current language. */
+export class AppError extends Error {
+  constructor(key, params) {
+    super(key);
+    this.name = 'AppError';
+    this.i18n = { key, params };
   }
 }
 
@@ -104,7 +115,7 @@ export function searchTokenOf(q) {
 
 /** Normalises raw params (e.g. from the URL) into a safe, canonical object. */
 export function normalizeToolParams(raw = {}) {
-  const sort = SORT_OPTIONS.some((s) => s.value === raw.sort) ? raw.sort : SORT_OPTIONS[0].value;
+  const sort = SORT_OPTIONS.includes(raw.sort) ? raw.sort : SORT_OPTIONS[0];
   const pageSize = PAGE_SIZES.includes(Number(raw.pageSize)) ? Number(raw.pageSize) : PAGE_SIZES[1];
   const page = Math.max(1, Math.floor(Number(raw.page)) || 1);
   return {

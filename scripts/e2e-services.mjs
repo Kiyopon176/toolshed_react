@@ -93,13 +93,13 @@ ok('public availability calendar shows the booking (no user data)');
 
 await expectReject(
   rentals.rentTool({ user, tool: cheap, projectId: project.id, startDate: addDays(start, 1), endDate: addDays(start, 3) }),
-  /already booked/i,
+  /alreadyBooked/,
   'overlapping booking rejected',
 );
 const pricey = (await tools.listTools({ sort: 'pricePerDay-desc', pageSize: 6 })).items[0];
 await expectReject(
   rentals.rentTool({ user, tool: pricey, projectId: project.id, startDate: start, endDate: addDays(start, 6) }),
-  /budget/i,
+  /overBudget/,
   'rental over budget rejected',
 );
 
@@ -111,7 +111,7 @@ ok('cancel upcoming rental → budget refunded');
 
 // active rental starting today, then return
 const r2 = await rentals.rentTool({ user, tool: cheap, projectId: project.id, startDate: todayISO(), endDate: addDays(todayISO(), 1) });
-await expectReject(projects.deleteProject(user.uid, project.id), /open rental/i, 'cannot delete project with tools out');
+await expectReject(projects.deleteProject(user.uid, project.id), /openRentals/, 'cannot delete project with tools out');
 const returned = await rentals.returnTool(user.uid, r2);
 assert.equal(returned.status, 'returned');
 assert.equal(returned.lateFee, 0);

@@ -1,4 +1,5 @@
 import { PAGE_SIZES } from '../../services/models';
+import { useI18n } from '../../i18n/I18nContext';
 
 function pageList(page, totalPages) {
   const pages = new Set([1, totalPages, page - 1, page, page + 1]);
@@ -12,25 +13,20 @@ function pageList(page, totalPages) {
 }
 
 export function Pagination({ page, totalPages, pageSize, total, onPageChange, onPageSizeChange, disabled }) {
+  const { t } = useI18n();
   const hasPages = totalPages && totalPages > 1;
   const from = total ? (page - 1) * pageSize + 1 : 0;
   const to = total ? Math.min(total, page * pageSize) : 0;
 
   return (
-    <nav className="pagination" aria-label="Pagination">
+    <nav className="pagination" aria-label={t('pagination.aria')}>
       <p className="pagination__info">
-        {total != null ? (
-          <>
-            Showing <strong>{from}–{to}</strong> of <strong>{total}</strong>
-          </>
-        ) : (
-          `Page ${page}`
-        )}
+        {total != null ? t('pagination.showing', { from, to, total }) : t('pagination.page', { page })}
       </p>
       {hasPages && (
         <ul className="pagination__pages">
           <li>
-            <button type="button" className="page-btn" disabled={disabled || page <= 1} onClick={() => onPageChange(page - 1)} aria-label="Previous page">
+            <button type="button" className="page-btn" disabled={disabled || page <= 1} onClick={() => onPageChange(page - 1)} aria-label={t('pagination.prev')}>
               ‹
             </button>
           </li>
@@ -54,14 +50,14 @@ export function Pagination({ page, totalPages, pageSize, total, onPageChange, on
             ),
           )}
           <li>
-            <button type="button" className="page-btn" disabled={disabled || page >= totalPages} onClick={() => onPageChange(page + 1)} aria-label="Next page">
+            <button type="button" className="page-btn" disabled={disabled || page >= totalPages} onClick={() => onPageChange(page + 1)} aria-label={t('pagination.next')}>
               ›
             </button>
           </li>
         </ul>
       )}
       <label className="pagination__size">
-        Per page
+        {t('pagination.perPage')}
         <select className="input input--sm" value={pageSize} onChange={(e) => onPageSizeChange(Number(e.target.value))}>
           {PAGE_SIZES.map((s) => (
             <option key={s} value={s}>

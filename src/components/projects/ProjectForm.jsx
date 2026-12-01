@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useForm } from '../../hooks/useForm';
+import { useI18n } from '../../i18n/I18nContext';
 import { FormField, SubmitButton } from '../ui/FormField';
 import { Alert } from '../ui/Feedback';
 import { validateProject } from '../../utils/validation';
@@ -18,7 +19,8 @@ const emptyProject = () => ({
 });
 
 /** Reusable create/edit form for projects. */
-export function ProjectForm({ initial, onSubmit, onCancel, submitText = 'Save project' }) {
+export function ProjectForm({ initial, onSubmit, onCancel, submitText }) {
+  const { t, tEnum } = useI18n();
   const initialValues = useMemo(
     () => (initial ? { ...initial, budget: String(initial.budget), description: initial.description || '' } : emptyProject()),
     [initial],
@@ -42,10 +44,20 @@ export function ProjectForm({ initial, onSubmit, onCancel, submitText = 'Save pr
 
   return (
     <form onSubmit={submit} noValidate className="form">
-      <FormField label="Title" name="title" value={values.title} onChange={handleChange} onBlur={handleBlur} error={errors.title} required maxLength={60} placeholder="e.g. Repaint the balcony" />
+      <FormField
+        label={t('projectForm.title')}
+        name="title"
+        value={values.title}
+        onChange={handleChange}
+        onBlur={handleBlur}
+        error={errors.title}
+        required
+        maxLength={60}
+        placeholder={t('projectForm.titlePlaceholder')}
+      />
       <FormField
         as="textarea"
-        label="Description"
+        label={t('projectForm.description')}
         name="description"
         value={values.description}
         onChange={handleChange}
@@ -55,28 +67,28 @@ export function ProjectForm({ initial, onSubmit, onCancel, submitText = 'Save pr
         hint={`${values.description.length}/500`}
       />
       <div className="form-row">
-        <FormField as="select" label="Type" name="type" value={values.type} onChange={handleChange} error={errors.type} required>
-          {PROJECT_TYPES.map((t) => (
-            <option key={t.value} value={t.value}>
-              {t.label}
+        <FormField as="select" label={t('projectForm.type')} name="type" value={values.type} onChange={handleChange} error={errors.type} required>
+          {PROJECT_TYPES.map((v) => (
+            <option key={v} value={v}>
+              {tEnum('projectType', v)}
             </option>
           ))}
         </FormField>
-        <FormField as="select" label="Status" name="status" value={values.status} onChange={handleChange} error={errors.status} required>
-          {PROJECT_STATUSES.map((s) => (
-            <option key={s.value} value={s.value}>
-              {s.label}
+        <FormField as="select" label={t('projectForm.status')} name="status" value={values.status} onChange={handleChange} error={errors.status} required>
+          {PROJECT_STATUSES.map((v) => (
+            <option key={v} value={v}>
+              {tEnum('projectStatus', v)}
             </option>
           ))}
         </FormField>
       </div>
       <div className="form-row">
-        <FormField type="date" label="Start" name="startDate" value={values.startDate} onChange={handleChange} onBlur={handleBlur} error={errors.startDate} required />
-        <FormField type="date" label="Deadline" name="endDate" value={values.endDate} min={values.startDate} onChange={handleChange} onBlur={handleBlur} error={errors.endDate} required />
+        <FormField type="date" label={t('projectForm.start')} name="startDate" value={values.startDate} onChange={handleChange} onBlur={handleBlur} error={errors.startDate} required />
+        <FormField type="date" label={t('projectForm.deadline')} name="endDate" value={values.endDate} min={values.startDate} onChange={handleChange} onBlur={handleBlur} error={errors.endDate} required />
       </div>
       <FormField
         type="number"
-        label="Tool budget ($)"
+        label={t('projectForm.budget')}
         name="budget"
         min="1"
         step="1"
@@ -85,18 +97,18 @@ export function ProjectForm({ initial, onSubmit, onCancel, submitText = 'Save pr
         onChange={handleChange}
         onBlur={handleBlur}
         error={errors.budget}
-        hint="How much you plan to spend on tool rentals."
+        hint={t('projectForm.budgetHint')}
         required
       />
-      {spentWarning && <Alert type="warning">You have already spent more than this budget on rentals.</Alert>}
+      {spentWarning && <Alert type="warning">projectForm.spentWarning</Alert>}
       {error && <Alert type="error">{error}</Alert>}
       <div className="form__actions">
         {onCancel && (
           <button type="button" className="btn btn--ghost" onClick={onCancel} disabled={saving}>
-            Cancel
+            {t('common.cancel')}
           </button>
         )}
-        <SubmitButton loading={saving}>{submitText}</SubmitButton>
+        <SubmitButton loading={saving}>{submitText || t('projectForm.save')}</SubmitButton>
       </div>
     </form>
   );

@@ -3,7 +3,7 @@ import { db } from './firebase';
 import { readDocs, requireOnline } from './firestoreHelpers';
 import { validateRental, lateFeeFor, canCancel, canReturn } from '../utils/rentalLogic';
 import { todayISO } from '../utils/dates';
-import { invalidateToolsCache } from './toolsService';
+import { invalidateToolsCache, AppError } from './toolsService';
 
 /**
  * Rentals API — the custom business operation connecting Tools (primary) and Projects (secondary).
@@ -49,7 +49,7 @@ export async function rentTool({ user, tool, projectId, startDate, endDate }) {
   requireOnline();
   // Re-read fresh data from the server right before writing.
   const projectSnap = await getDocFromServer(doc(db, 'users', user.uid, 'projects', projectId));
-  if (!projectSnap.exists()) throw new Error('Project not found.');
+  if (!projectSnap.exists()) throw new AppError('errors.projectMissing');
   const project = { id: projectSnap.id, ...projectSnap.data() };
   const bookingsSnap = await getDocsFromServer(
     query(collection(db, 'toolBookings'), where('toolId', '==', tool.id), where('active', '==', true)),
@@ -58,7 +58,8 @@ export async function rentTool({ user, tool, projectId, startDate, endDate }) {
 
   const { errors, isValid, quote } = validateRental({ tool, project, startDate, endDate, bookings });
   if (!isValid) {
-    const err = new Error(Object.values(errors)[0]);
+    const first = Object.values(errors)[0];
+    const err = new AppError(first.key, first.params);
     err.fieldErrors = errors;
     throw err;
   }
@@ -103,7 +104,7 @@ export async function rentTool({ user, tool, projectId, startDate, endDate }) {
 
 export async function returnTool(uid, rental) {
   requireOnline();
-  if (!canReturn(rental)) throw new Error('This rental cannot be returned right now.');
+  if (!canReturn(rental)) throw new AppError('errors.cannotReturn');
   const returnedOn = todayISO();
   const lateFee = lateFeeFor(rental, returnedOn);
   const batch = writeBatch(db);
@@ -119,7 +120,7 @@ export async function returnTool(uid, rental) {
 
 export async function cancelRental(uid, rental) {
   requireOnline();
-  if (!canCancel(rental)) throw new Error('Only upcoming rentals can be cancelled.');
+  if (!canCancel(rental)) throw new AppError('errors.cannotCancel');
   const batch = writeBatch(db);
   batch.update(doc(db, 'rentals', rental.id), { status: 'cancelled' });
   batch.update(doc(db, 'toolBookings', rental.id), { active: false });

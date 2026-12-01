@@ -1,20 +1,22 @@
 import { Link } from 'react-router-dom';
 import { useFeaturedTools } from '../hooks/useTools';
 import { useAuth } from '../context/AuthContext';
+import { useI18n } from '../i18n/I18nContext';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { ToolGrid } from '../components/tools/ToolCard';
 import { SkeletonGrid, ErrorState } from '../components/ui/Feedback';
 import { CATEGORIES } from '../services/models';
 
 const STEPS = [
-  { icon: '🗂️', title: 'Plan a project', text: 'Create a project — “Fix the fence”, “Spring garden” — and set a tool budget.' },
-  { icon: '🔍', title: 'Find a tool nearby', text: 'Search 120+ tools listed by neighbours across six districts of the city.' },
-  { icon: '📅', title: 'Book the dates', text: 'We check availability, apply long-rental discounts and keep you within budget.' },
-  { icon: '🔁', title: 'Return & track', text: 'Return on time to avoid late fees and see your spending on the dashboard.' },
+  { id: 'plan', icon: '🗂️' },
+  { id: 'find', icon: '🔍' },
+  { id: 'book', icon: '📅' },
+  { id: 'track', icon: '🔁' },
 ];
 
 export default function HomePage() {
-  useDocumentTitle('');
+  const { t, tEnum } = useI18n();
+  useDocumentTitle(t('titles.home'));
   const { isAuthenticated, user } = useAuth();
   const featured = useFeaturedTools(4);
 
@@ -23,31 +25,28 @@ export default function HomePage() {
       <section className="hero">
         <div className="container hero__inner">
           <div className="hero__text">
-            <p className="eyebrow">Neighbour-to-neighbour tool rental</p>
+            <p className="eyebrow">{t('home.eyebrow')}</p>
             <h1 className="hero__title">
-              Borrow the drill.
+              {t('home.title1')}
               <br />
-              <span>Skip the store.</span>
+              <span>{t('home.title2')}</span>
             </h1>
-            <p className="hero__lead">
-              ToolShed connects your home projects with the tools already sitting in your neighbours&apos; garages. Rent by the
-              day, stay on budget, return when you&apos;re done.
-            </p>
+            <p className="hero__lead">{t('home.lead')}</p>
             <div className="hero__actions">
               <Link to="/tools" className="btn btn--primary btn--lg">
-                Browse tools
+                {t('common.browseTools')}
               </Link>
               {isAuthenticated ? (
                 <Link to="/projects" className="btn btn--secondary btn--lg">
-                  My projects
+                  {t('home.myProjects')}
                 </Link>
               ) : (
                 <Link to="/signup" className="btn btn--secondary btn--lg">
-                  Create account
+                  {t('home.createAccount')}
                 </Link>
               )}
             </div>
-            {isAuthenticated && <p className="muted">Welcome back, {user.displayName} 👋</p>}
+            {isAuthenticated && <p className="muted">{t('home.welcome', { name: user.displayName })}</p>}
           </div>
           <div className="hero__art" aria-hidden="true">
             <div className="hero__bubble">🔨</div>
@@ -59,7 +58,7 @@ export default function HomePage() {
       </section>
 
       <section className="section container">
-        <h2 className="section__title">Browse by category</h2>
+        <h2 className="section__title">{t('home.byCategory')}</h2>
         <ul className="category-grid">
           {CATEGORIES.map((c) => (
             <li key={c.value}>
@@ -67,7 +66,7 @@ export default function HomePage() {
                 <span className="category-tile__icon" aria-hidden="true">
                   {c.icon}
                 </span>
-                {c.label}
+                {tEnum('category', c.value)}
               </Link>
             </li>
           ))}
@@ -76,8 +75,8 @@ export default function HomePage() {
 
       <section className="section container">
         <div className="section__head">
-          <h2 className="section__title">Top-rated by neighbours</h2>
-          <Link to="/tools?sort=rating-desc">See all →</Link>
+          <h2 className="section__title">{t('home.topRated')}</h2>
+          <Link to="/tools?sort=rating-desc">{t('home.seeAll')}</Link>
         </div>
         {featured.loading && !featured.data && <SkeletonGrid count={4} />}
         {featured.error && <ErrorState error={featured.error} onRetry={featured.reload} />}
@@ -85,16 +84,16 @@ export default function HomePage() {
       </section>
 
       <section className="section container">
-        <h2 className="section__title">How it works</h2>
+        <h2 className="section__title">{t('home.howItWorks')}</h2>
         <ol className="steps">
           {STEPS.map((s, i) => (
-            <li key={s.title} className="card step">
+            <li key={s.id} className="card step">
               <span className="step__num">{i + 1}</span>
               <span className="step__icon" aria-hidden="true">
                 {s.icon}
               </span>
-              <h3>{s.title}</h3>
-              <p>{s.text}</p>
+              <h3>{t(`home.steps.${s.id}.title`)}</h3>
+              <p>{t(`home.steps.${s.id}.text`)}</p>
             </li>
           ))}
         </ol>

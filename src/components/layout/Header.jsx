@@ -3,6 +3,8 @@ import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useFavorites } from '../../context/FavoritesContext';
 import { useToast } from '../../context/ToastContext';
+import { useI18n } from '../../i18n/I18nContext';
+import { LanguageSwitcher } from './LanguageSwitcher';
 import { initialsOf } from '../../utils/format';
 
 const navClass = ({ isActive }) => `nav__link${isActive ? ' is-active' : ''}`;
@@ -11,6 +13,7 @@ export function Header() {
   const { user, isAuthenticated, initializing, logout } = useAuth();
   const { favorites } = useFavorites();
   const { notify } = useToast();
+  const { t } = useI18n();
   const navigate = useNavigate();
   const location = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -25,16 +28,16 @@ export function Header() {
     navigate('/', { replace: true });
     try {
       await logout();
-      notify('You have been signed out.', 'info');
+      notify('nav.signedOut', 'info');
     } catch {
-      notify('Could not sign out. Try again.', 'error');
+      notify('nav.signOutFailed', 'error');
     }
   };
 
   return (
     <header className="header">
       <div className="container header__inner">
-        <Link to="/" className="brand" aria-label="ToolShed home">
+        <Link to="/" className="brand" aria-label={t('nav.homeAria')}>
           <span className="brand__mark" aria-hidden="true">
             🛠️
           </span>
@@ -48,31 +51,32 @@ export function Header() {
           aria-controls="main-nav"
           onClick={() => setMenuOpen((o) => !o)}
         >
-          <span className="visually-hidden">Menu</span>
+          <span className="visually-hidden">{t('nav.menu')}</span>
           <span aria-hidden="true">{menuOpen ? '✕' : '☰'}</span>
         </button>
 
-        <nav id="main-nav" className={`nav${menuOpen ? ' is-open' : ''}`} aria-label="Main">
+        <nav id="main-nav" className={`nav${menuOpen ? ' is-open' : ''}`} aria-label={t('nav.main')}>
           <NavLink to="/tools" className={navClass}>
-            Browse tools
+            {t('nav.browse')}
           </NavLink>
           {isAuthenticated && (
             <>
               <NavLink to="/projects" className={navClass}>
-                My projects
+                {t('nav.projects')}
               </NavLink>
               <NavLink to="/dashboard" className={navClass}>
-                Dashboard
+                {t('nav.dashboard')}
               </NavLink>
             </>
           )}
           <NavLink to="/about" className={navClass}>
-            About
+            {t('nav.about')}
           </NavLink>
 
           <div className="nav__account">
+            <LanguageSwitcher />
             {initializing ? (
-              <span className="spinner spinner--sm" aria-label="Checking session" />
+              <span className="spinner spinner--sm" aria-label={t('nav.checkingSession')} />
             ) : isAuthenticated ? (
               <>
                 <NavLink to="/profile" className="user-chip" title={user.email}>
@@ -81,22 +85,22 @@ export function Header() {
                   </span>
                   <span className="user-chip__name">{user.displayName}</span>
                   {favorites.length > 0 && (
-                    <span className="badge badge--accent" aria-label={`${favorites.length} saved tools`}>
+                    <span className="badge badge--accent" aria-label={t('nav.savedCount', { count: favorites.length })}>
                       ♥ {favorites.length}
                     </span>
                   )}
                 </NavLink>
                 <button type="button" className="btn btn--ghost btn--sm" onClick={handleLogout}>
-                  Log out
+                  {t('nav.logout')}
                 </button>
               </>
             ) : (
               <>
                 <NavLink to="/login" className={navClass}>
-                  Log in
+                  {t('nav.login')}
                 </NavLink>
                 <Link to="/signup" className="btn btn--primary btn--sm">
-                  Sign up
+                  {t('nav.signup')}
                 </Link>
               </>
             )}

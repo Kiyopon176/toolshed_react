@@ -1,3 +1,5 @@
+import { formatLocale } from './locale';
+
 // Date helpers working with "YYYY-MM-DD" strings (local calendar days).
 
 export function toISODate(date) {
@@ -33,10 +35,10 @@ export const isValidISODate = (s) => /^\d{4}-\d{2}-\d{2}$/.test(s || '') && !Num
 
 export function formatDate(iso) {
   if (!iso) return '—';
-  return parseISODate(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  return parseISODate(iso).toLocaleDateString(formatLocale(), { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
 export function formatTimestamp(ms) {
   if (!ms) return '—';
-  return new Date(ms).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  return new Date(ms).toLocaleDateString(formatLocale(), { day: 'numeric', month: 'short', year: 'numeric' });
 }

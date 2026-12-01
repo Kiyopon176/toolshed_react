@@ -8,19 +8,19 @@ import {
 import { doc, setDoc, getDoc } from 'firebase/firestore';
 import { auth, db } from './firebase';
 
-/** Maps Firebase error codes to readable messages. */
+/** Maps Firebase error codes to i18n keys (translated by the UI). */
 export function authErrorMessage(error) {
   const map = {
-    'auth/email-already-in-use': 'An account with this email already exists.',
-    'auth/invalid-email': 'The email address is not valid.',
-    'auth/invalid-credential': 'Wrong email or password.',
-    'auth/wrong-password': 'Wrong email or password.',
-    'auth/user-not-found': 'Wrong email or password.',
-    'auth/too-many-requests': 'Too many attempts. Please wait a minute and try again.',
-    'auth/network-request-failed': 'Network error — check your connection.',
-    'auth/weak-password': 'Password is too weak.',
+    'auth/email-already-in-use': 'errors.auth.emailInUse',
+    'auth/invalid-email': 'errors.auth.invalidEmail',
+    'auth/invalid-credential': 'errors.auth.wrongCredentials',
+    'auth/wrong-password': 'errors.auth.wrongCredentials',
+    'auth/user-not-found': 'errors.auth.wrongCredentials',
+    'auth/too-many-requests': 'errors.auth.tooMany',
+    'auth/network-request-failed': 'errors.auth.network',
+    'auth/weak-password': 'errors.auth.weakPassword',
   };
-  return map[error?.code] ?? error?.message ?? 'Something went wrong.';
+  return map[error?.code] ?? error?.message ?? 'errors.generic';
 }
 
 export const authService = {

@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useRentTool } from '../../hooks/useRentTool';
+import { useI18n } from '../../i18n/I18nContext';
 import { FormField } from '../ui/FormField';
 import { Alert } from '../ui/Feedback';
 import { ProgressBar } from '../ui/Stats';
@@ -8,6 +9,7 @@ import { formatDate, todayISO } from '../../utils/dates';
 
 /** "Rent for a project" form — the custom business operation UI. */
 export function RentPanel({ tool, projects, bookings, onRented }) {
+  const { t } = useI18n();
   const rent = useRentTool({ tool, projects, bookings, onRented });
   const { form, setField, quote, errors, project, warnings, budgetError } = rent;
   const openProjects = projects.filter((p) => p.status !== 'completed');
@@ -15,16 +17,14 @@ export function RentPanel({ tool, projects, bookings, onRented }) {
   if (!projects.length) {
     return (
       <div className="rent-panel card">
-        <h2 className="h3">Rent this tool</h2>
-        <p className="muted">Rentals are attached to a project so you can track the budget. Create your first project to continue.</p>
+        <h2 className="h3">{t('rent.titleNoProjects')}</h2>
+        <p className="muted">{t('rent.needProject')}</p>
         <Link to="/projects?new=1" className="btn btn--primary btn--block">
-          + Create a project
+          {t('rent.createProject')}
         </Link>
       </div>
     );
   }
-
-  const remaining = project ? project.budget - (project.spent || 0) : null;
 
   return (
     <form
@@ -35,20 +35,20 @@ export function RentPanel({ tool, projects, bookings, onRented }) {
       }}
       noValidate
     >
-      <h2 className="h3">Rent for a project</h2>
+      <h2 className="h3">{t('rent.title')}</h2>
 
       <FormField
         as="select"
-        label="Project"
+        label={t('rent.project')}
         value={form.projectId}
         onChange={(e) => setField('projectId', e.target.value)}
         error={errors.projectId}
         required
       >
-        <option value="">Choose a project…</option>
+        <option value="">{t('rent.chooseProject')}</option>
         {openProjects.map((p) => (
           <option key={p.id} value={p.id}>
-            {p.title} — {formatMoney(p.budget - (p.spent || 0))} left
+            {t('rent.optionLeft', { title: p.title, amount: formatMoney(p.budget - (p.spent || 0)) })}
           </option>
         ))}
       </FormField>
@@ -56,19 +56,19 @@ export function RentPanel({ tool, projects, bookings, onRented }) {
       {project && (
         <div className="budget-mini">
           <div className="budget-mini__row">
-            <span>Budget used</span>
+            <span>{t('rent.budgetUsed')}</span>
             <span>
               {formatMoney(project.spent || 0)} / {formatMoney(project.budget)}
             </span>
           </div>
-          <ProgressBar value={(project.spent || 0) + (quote?.total || 0)} max={project.budget} label="Budget after this rental" />
+          <ProgressBar value={(project.spent || 0) + (quote?.total || 0)} max={project.budget} label={t('rent.budgetAfter')} />
         </div>
       )}
 
       <div className="form-row">
         <FormField
           type="date"
-          label="From"
+          label={t('rent.from')}
           value={form.startDate}
           min={todayISO()}
           onChange={(e) => setField('startDate', e.target.value)}
@@ -77,7 +77,7 @@ export function RentPanel({ tool, projects, bookings, onRented }) {
         />
         <FormField
           type="date"
-          label="Until"
+          label={t('rent.until')}
           value={form.endDate}
           min={form.startDate || todayISO()}
           onChange={(e) => setField('endDate', e.target.value)}
@@ -89,23 +89,21 @@ export function RentPanel({ tool, projects, bookings, onRented }) {
       {quote && (
         <dl className="quote">
           <div>
-            <dt>
-              {quote.days} day{quote.days > 1 ? 's' : ''} × {formatMoney(tool.pricePerDay)}
-            </dt>
+            <dt>{t('rent.daysTimes', { count: quote.days, price: formatMoney(tool.pricePerDay) })}</dt>
             <dd>{formatMoney(quote.subtotal)}</dd>
           </div>
           {quote.discountPct > 0 && (
             <div className="quote__discount">
-              <dt>Long-rental discount −{quote.discountPct}%</dt>
+              <dt>{t('rent.discount', { pct: quote.discountPct })}</dt>
               <dd>−{formatMoney(quote.discount)}</dd>
             </div>
           )}
           <div className="quote__total">
-            <dt>Charged to project</dt>
+            <dt>{t('rent.charged')}</dt>
             <dd>{formatMoney(quote.total)}</dd>
           </div>
           <div className="quote__deposit">
-            <dt>Refundable deposit (paid to owner)</dt>
+            <dt>{t('rent.deposit')}</dt>
             <dd>{formatMoney(quote.deposit)}</dd>
           </div>
         </dl>
@@ -113,22 +111,28 @@ export function RentPanel({ tool, projects, bookings, onRented }) {
 
       {budgetError && <Alert type="error">{budgetError}</Alert>}
       {warnings.map((w) => (
-        <Alert key={w} type="warning">
+        <Alert key={w.key} type="warning">
           {w}
         </Alert>
       ))}
       {rent.error && <Alert type="error">{rent.error}</Alert>}
       {rent.success && (
         <Alert type="success">
-          Booked {formatDate(rent.success.startDate)} – {formatDate(rent.success.endDate)} for “{rent.success.projectTitle}”.{' '}
-          <Link to={`/projects/${rent.success.projectId}`}>View project →</Link>
+          <>
+            {t('rent.success', {
+              from: formatDate(rent.success.startDate),
+              to: formatDate(rent.success.endDate),
+              project: rent.success.projectTitle,
+            })}{' '}
+            <Link to={`/projects/${rent.success.projectId}`}>{t('rent.viewProject')}</Link>
+          </>
         </Alert>
       )}
 
-      <button type="submit" className="btn btn--primary btn--block" disabled={rent.submitting || (remaining != null && Boolean(budgetError))}>
-        {rent.submitting ? 'Booking…' : quote ? `Book for ${formatMoney(quote.total)}` : 'Book'}
+      <button type="submit" className="btn btn--primary btn--block" disabled={rent.submitting || Boolean(project && budgetError)}>
+        {rent.submitting ? t('rent.booking') : quote ? t('rent.bookFor', { total: formatMoney(quote.total) }) : t('rent.book')}
       </button>
-      <p className="muted small">Free cancellation until the start date. Late returns cost 1.5× the daily price.</p>
+      <p className="muted small">{t('rent.note')}</p>
     </form>
   );
 }

@@ -3,13 +3,15 @@ import { useToolFilters } from '../hooks/useToolFilters';
 import { useDebounce } from '../hooks/useDebounce';
 import { useTools } from '../hooks/useTools';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
+import { useI18n } from '../i18n/I18nContext';
 import { ToolFilters } from '../components/tools/ToolFilters';
 import { ToolGrid } from '../components/tools/ToolCard';
 import { Pagination } from '../components/ui/Pagination';
 import { SkeletonGrid, ErrorState, EmptyState, CachedBanner, Spinner } from '../components/ui/Feedback';
 
 export default function ToolsPage() {
-  useDocumentTitle('Browse tools');
+  const { t } = useI18n();
+  useDocumentTitle(t('titles.tools'));
   const { params, update, reset, activeFilterCount } = useToolFilters();
 
   // Local input state for instant typing; the URL (and the request) only change after the debounce.
@@ -33,11 +35,11 @@ export default function ToolsPage() {
     <div className="container">
       <header className="page-head">
         <div>
-          <h1>Browse tools</h1>
-          <p className="muted">Rent from neighbours in your district — by the day.</p>
+          <h1>{t('tools.title')}</h1>
+          <p className="muted">{t('tools.subtitle')}</p>
         </div>
         <button type="button" className="btn btn--ghost btn--sm" onClick={refresh} disabled={loading}>
-          ↻ Refresh
+          {t('tools.refresh')}
         </button>
       </header>
 
@@ -58,15 +60,15 @@ export default function ToolsPage() {
       <div className="results" aria-busy={loading}>
         {loading && data && (
           <div className="results__loading">
-            <Spinner size="sm" /> Updating…
+            <Spinner size="sm" /> {t('feedback.updating')}
           </div>
         )}
-        {error && <ErrorState error={error} onRetry={reload} title="Could not load tools" />}
+        {error && <ErrorState error={error} onRetry={reload} title={t('tools.loadError')} />}
         {!error && !data && loading && <SkeletonGrid count={params.pageSize > 6 ? 6 : params.pageSize} />}
         {!error && data && items.length === 0 && (
           <EmptyState
             icon="🔎"
-            title="No tools match your search"
+            title={t('tools.emptyTitle')}
             action={
               <button
                 type="button"
@@ -76,11 +78,11 @@ export default function ToolsPage() {
                   reset();
                 }}
               >
-                Clear filters
+                {t('tools.clearFilters')}
               </button>
             }
           >
-            Try another keyword, district or price range.
+            {t('tools.emptyText')}
           </EmptyState>
         )}
         {!error && items.length > 0 && <ToolGrid tools={items} />}

@@ -4,6 +4,7 @@ import { rentTool } from '../services/rentalsService';
 import { validateRental } from '../utils/rentalLogic';
 import { todayISO, addDays } from '../utils/dates';
 import { dataErrorMessage } from '../services/firestoreHelpers';
+import { useI18n } from '../i18n/I18nContext';
 
 /**
  * Business-logic hook behind the "Rent for a project" form.
@@ -12,6 +13,7 @@ import { dataErrorMessage } from '../services/firestoreHelpers';
  */
 export function useRentTool({ tool, projects, bookings, onRented }) {
   const { user } = useAuth();
+  const { lang } = useI18n(); // messages contain formatted dates/money → recompute on language change
   const [form, setForm] = useState(() => ({
     projectId: '',
     startDate: addDays(todayISO(), 1),
@@ -24,7 +26,8 @@ export function useRentTool({ tool, projects, bookings, onRented }) {
 
   const validation = useMemo(
     () => validateRental({ tool, project, startDate: form.startDate, endDate: form.endDate, bookings }),
-    [tool, project, form.startDate, form.endDate, bookings],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [tool, project, form.startDate, form.endDate, bookings, lang],
   );
 
   const setField = useCallback((name, value) => {

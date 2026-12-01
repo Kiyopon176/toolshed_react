@@ -65,7 +65,7 @@ export function FavoritesProvider({ children }) {
         await remote();
       } catch (e) {
         setFavorites(prev);
-        throw new Error(dataErrorMessage(e));
+        throw e; // UI translates it with t(dataErrorMessage(e))
       }
     },
     [favorites, uid],

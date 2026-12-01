@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useProject } from '../hooks/useProjects';
 import { useRentals } from '../hooks/useRentals';
 import { useToast } from '../context/ToastContext';
+import { useI18n } from '../i18n/I18nContext';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { ProjectForm } from '../components/projects/ProjectForm';
 import { StatusBadge } from '../components/projects/ProjectCard';
@@ -11,7 +12,6 @@ import { Modal, ConfirmDialog } from '../components/ui/Modal';
 import { PageLoader, ErrorState, EmptyState } from '../components/ui/Feedback';
 import { StatCard, ProgressBar } from '../components/ui/Stats';
 import NotFoundPage from './NotFoundPage';
-import { labelOf, PROJECT_TYPES } from '../services/models';
 import { formatMoney } from '../utils/format';
 import { formatDate } from '../utils/dates';
 import { dataErrorMessage } from '../services/firestoreHelpers';
@@ -20,11 +20,12 @@ export default function ProjectDetailsPage() {
   const { projectId } = useParams();
   const navigate = useNavigate();
   const { notify } = useToast();
+  const { t, tEnum } = useI18n();
   const { project, rentals, save, remove } = useProject(projectId);
   const [editing, setEditing] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [busy, setBusy] = useState(false);
-  useDocumentTitle(project.data?.title || 'Project');
+  useDocumentTitle(project.data?.title || t('titles.project'));
 
   // After a return/cancel the project budget changes on the server → refetch it.
   const { reload: reloadProject } = project;
@@ -41,9 +42,9 @@ export default function ProjectDetailsPage() {
     };
   }, [list]);
 
-  if (project.loading && !project.data) return <PageLoader label="Loading project…" />;
+  if (project.loading && !project.data) return <PageLoader label={t('projectDetails.loading')} />;
   if (project.error?.name === 'NotFoundError') {
-    return <NotFoundPage title="Project not found" message="This project does not exist or belongs to someone else." />;
+    return <NotFoundPage title={t('projectDetails.notFound')} message={t('projectDetails.notFoundText')} />;
   }
   if (project.error) {
     return (
@@ -60,7 +61,7 @@ export default function ProjectDetailsPage() {
     setBusy(true);
     try {
       await remove();
-      notify(`Project “${p.title}” deleted.`, 'info');
+      notify({ key: 'projects.deletedToast', params: { title: p.title } }, 'info');
       navigate('/projects', { replace: true });
     } catch (e) {
       notify(dataErrorMessage(e), 'error', 6000);
@@ -71,15 +72,15 @@ export default function ProjectDetailsPage() {
 
   return (
     <div className="container">
-      <nav className="breadcrumbs" aria-label="Breadcrumb">
-        <Link to="/projects">My projects</Link>
+      <nav className="breadcrumbs" aria-label={t('details.breadcrumb')}>
+        <Link to="/projects">{t('projects.title')}</Link>
         <span aria-hidden="true">/</span>
         <span>{p.title}</span>
       </nav>
 
       <header className="page-head">
         <div>
-          <p className="eyebrow">{labelOf(PROJECT_TYPES, p.type)}</p>
+          <p className="eyebrow">{tEnum('projectType', p.type)}</p>
           <h1>
             {p.title} <StatusBadge status={p.status} />
           </h1>
@@ -90,10 +91,10 @@ export default function ProjectDetailsPage() {
         </div>
         <div className="page-head__actions">
           <button type="button" className="btn btn--secondary" onClick={() => setEditing(true)}>
-            Edit
+            {t('common.edit')}
           </button>
           <button type="button" className="btn btn--ghost btn--danger-text" onClick={() => setDeleting(true)}>
-            Delete
+            {t('common.delete')}
           </button>
         </div>
       </header>
@@ -101,50 +102,60 @@ export default function ProjectDetailsPage() {
       <section className="card budget-card">
         <div className="budget-card__row">
           <div>
-            <p className="eyebrow">Tool budget</p>
+            <p className="eyebrow">{t('projectDetails.budget')}</p>
             <p className="budget-card__amount">
-              {formatMoney(spent)} <small>of {formatMoney(p.budget)}</small>
+              {formatMoney(spent)} <small>{t('projectDetails.of', { amount: formatMoney(p.budget) })}</small>
             </p>
           </div>
           <p className={spent > p.budget ? 'text-danger' : 'muted'}>
-            {spent > p.budget ? `Over budget by ${formatMoney(spent - p.budget)}` : `${formatMoney(p.budget - spent)} left`}
+            {spent > p.budget
+              ? t('projectDetails.overBy', { amount: formatMoney(spent - p.budget) })
+              : t('projectDetails.left', { amount: formatMoney(p.budget - spent) })}
           </p>
         </div>
-        <ProgressBar value={spent} max={p.budget} label="Budget used" />
+        <ProgressBar value={spent} max={p.budget} label={t('projectDetails.budgetUsed')} />
       </section>
 
       <div className="stat-grid">
-        <StatCard label="Tools rented" value={summary.tools} icon="🧰" />
-        <StatCard label="Rental days" value={summary.days} icon="📅" />
-        <StatCard label="Open rentals" value={summary.open} icon="⏳" tone={summary.open ? 'accent' : 'default'} />
-        <StatCard label="Late fees" value={formatMoney(summary.lateFees)} icon="⚠️" tone={summary.lateFees ? 'danger' : 'default'} />
+        <StatCard label={t('projectDetails.toolsRented')} value={summary.tools} icon="🧰" />
+        <StatCard label={t('projectDetails.rentalDays')} value={summary.days} icon="📅" />
+        <StatCard label={t('projectDetails.openRentals')} value={summary.open} icon="⏳" tone={summary.open ? 'accent' : 'default'} />
+        <StatCard label={t('projectDetails.lateFees')} value={formatMoney(summary.lateFees)} icon="⚠️" tone={summary.lateFees ? 'danger' : 'default'} />
       </div>
 
       <section className="section">
         <div className="section__head">
-          <h2 className="section__title">Rented tools</h2>
+          <h2 className="section__title">{t('projectDetails.rentedTools')}</h2>
           {p.status !== 'completed' && (
             <Link to="/tools" className="btn btn--primary btn--sm">
-              + Rent a tool
+              {t('projectDetails.rentTool')}
             </Link>
           )}
         </div>
-        {rentals.loading && !rentals.data && <PageLoader label="Loading rentals…" />}
+        {rentals.loading && !rentals.data && <PageLoader label={t('projectDetails.loadingRentals')} />}
         {rentals.error && <ErrorState error={rentals.error} onRetry={rentals.reload} />}
         {rentals.data && list.length === 0 && (
-          <EmptyState icon="🧰" title="No tools rented yet" action={<Link to="/tools" className="btn btn--secondary">Find a tool</Link>}>
-            Open any tool and choose “{p.title}” in the booking form.
+          <EmptyState
+            icon="🧰"
+            title={t('projectDetails.emptyTitle')}
+            action={
+              <Link to="/tools" className="btn btn--secondary">
+                {t('common.findTool')}
+              </Link>
+            }
+          >
+            {t('projectDetails.emptyText', { title: p.title })}
           </EmptyState>
         )}
         {list.length > 0 && <RentalList rentals={list} busyId={busyId} onReturn={returnRental} onCancel={cancel} showProject={false} />}
       </section>
 
-      <Modal open={editing} title="Edit project" onClose={() => setEditing(false)}>
+      <Modal open={editing} title={t('projects.editTitle')} onClose={() => setEditing(false)}>
         <ProjectForm
           initial={p}
           onSubmit={async (values) => {
             await save(values);
-            notify('Project updated.');
+            notify('projects.updatedToast');
             setEditing(false);
           }}
           onCancel={() => setEditing(false)}
@@ -152,9 +163,9 @@ export default function ProjectDetailsPage() {
       </Modal>
       <ConfirmDialog
         open={deleting}
-        title="Delete project?"
-        message={`“${p.title}” will be permanently deleted. Projects with tools still out cannot be deleted.`}
-        confirmText="Delete"
+        title={t('projects.deleteTitle')}
+        message={t('projects.deleteMessage', { title: p.title })}
+        confirmText={t('common.delete')}
         danger
         busy={busy}
         onConfirm={handleDelete}

@@ -1,20 +1,26 @@
+import { isValidElement } from 'react';
 import { Link } from 'react-router-dom';
 import { useOnlineStatus } from '../../hooks/useOnlineStatus';
+import { useI18n } from '../../i18n/I18nContext';
 import { dataErrorMessage } from '../../services/firestoreHelpers';
 
-export function Spinner({ size = 'md', label = 'Loading…' }) {
+export function Spinner({ size = 'md', label }) {
+  const { t } = useI18n();
+  const text = label || t('common.loading');
   return (
-    <span className={`spinner spinner--${size}`} role="status" aria-label={label}>
-      <span className="visually-hidden">{label}</span>
+    <span className={`spinner spinner--${size}`} role="status" aria-label={text}>
+      <span className="visually-hidden">{text}</span>
     </span>
   );
 }
 
-export function PageLoader({ label = 'Loading…' }) {
+export function PageLoader({ label }) {
+  const { t } = useI18n();
+  const text = label || t('common.loading');
   return (
     <div className="page-loader">
-      <Spinner size="lg" label={label} />
-      <p>{label}</p>
+      <Spinner size="lg" label={text} />
+      <p>{text}</p>
     </div>
   );
 }
@@ -34,7 +40,8 @@ export function SkeletonGrid({ count = 6 }) {
 }
 
 /** Error block; automatically switches to an offline explanation when the network is down. */
-export function ErrorState({ error, title = 'Something went wrong', onRetry }) {
+export function ErrorState({ error, title, onRetry }) {
+  const { t } = useI18n();
   const online = useOnlineStatus();
   if (error?.name === 'OfflineError' || !online) {
     return <OfflineNotice onRetry={onRetry} />;
@@ -42,11 +49,11 @@ export function ErrorState({ error, title = 'Something went wrong', onRetry }) {
   return (
     <div className="state state--error" role="alert">
       <div className="state__icon" aria-hidden="true">⚠️</div>
-      <h3>{title}</h3>
-      <p>{typeof error === 'string' ? error : dataErrorMessage(error)}</p>
+      <h3>{title || t('feedback.errorTitle')}</h3>
+      <p>{t(dataErrorMessage(error))}</p>
       {onRetry && (
         <button type="button" className="btn btn--secondary" onClick={onRetry}>
-          Try again
+          {t('common.tryAgain')}
         </button>
       )}
     </div>
@@ -54,18 +61,19 @@ export function ErrorState({ error, title = 'Something went wrong', onRetry }) {
 }
 
 export function OfflineNotice({ onRetry }) {
+  const { t } = useI18n();
   return (
     <div className="state state--offline" role="alert">
       <div className="state__icon" aria-hidden="true">📡</div>
-      <h3>You are offline</h3>
-      <p>This data has not been saved for offline use yet. Pages you opened before are still available.</p>
+      <h3>{t('feedback.offlineTitle')}</h3>
+      <p>{t('feedback.offlineText')}</p>
       <div className="state__actions">
         <Link to="/offline" className="btn btn--ghost">
-          What works offline?
+          {t('feedback.whatWorksOffline')}
         </Link>
         {onRetry && (
           <button type="button" className="btn btn--secondary" onClick={onRetry}>
-            Retry
+            {t('common.retry')}
           </button>
         )}
       </div>
@@ -87,19 +95,24 @@ export function EmptyState({ icon = '🧰', title, children, action }) {
 }
 
 export function CachedBanner({ show }) {
+  const { t } = useI18n();
   if (!show) return null;
   return (
     <p className="cached-banner" role="note">
-      📦 Showing saved data — you are offline or the server is unreachable.
+      {t('feedback.cached')}
     </p>
   );
 }
 
+/** Alert; string children may be i18n keys or descriptors and are translated. */
 export function Alert({ type = 'info', children }) {
+  const { t } = useI18n();
   if (!children) return null;
+  const isMessage = typeof children === 'string' || (children && !isValidElement(children) && typeof children.key === 'string');
+  const content = isMessage ? t(children) : children;
   return (
     <div className={`alert alert--${type}`} role={type === 'error' ? 'alert' : 'status'}>
-      {children}
+      {content}
     </div>
   );
 }

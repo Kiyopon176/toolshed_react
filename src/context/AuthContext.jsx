@@ -13,6 +13,10 @@ export function AuthProvider({ children }) {
   const [initializing, setInitializing] = useState(true);
   // Bumped after profile edits so consumers re-render with the new displayName.
   const [version, setVersion] = useState(0);
+  // True while signup is still writing the profile document. Guest-only pages must not
+  // redirect away before that write is confirmed (an unconfirmed write interrupted by a
+  // page reload can block the Firestore write queue).
+  const [signingUp, setSigningUp] = useState(false);
 
   useEffect(
     () =>
@@ -25,9 +29,14 @@ export function AuthProvider({ children }) {
 
   const login = useCallback((credentials) => authService.login(credentials), []);
   const signup = useCallback(async (data) => {
-    const u = await authService.signup(data);
-    setVersion((v) => v + 1);
-    return u;
+    setSigningUp(true);
+    try {
+      const u = await authService.signup(data);
+      setVersion((v) => v + 1);
+      return u;
+    } finally {
+      setSigningUp(false);
+    }
   }, []);
   const logout = useCallback(() => authService.logout(), []);
   const updateProfile = useCallback(
@@ -52,13 +61,14 @@ export function AuthProvider({ children }) {
         : null,
       isAuthenticated: Boolean(user),
       initializing,
+      signingUp,
       login,
       signup,
       logout,
       updateProfile,
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [user, initializing, version, login, signup, logout, updateProfile],
+    [user, initializing, signingUp, version, login, signup, logout, updateProfile],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

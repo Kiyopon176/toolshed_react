@@ -65,6 +65,9 @@ export function Header() {
               <NavLink to="/projects" className={navClass}>
                 {t('nav.projects')}
               </NavLink>
+              <NavLink to="/my-tools" className={navClass}>
+                {t('nav.myTools')}
+              </NavLink>
               <NavLink to="/dashboard" className={navClass}>
                 {t('nav.dashboard')}
               </NavLink>

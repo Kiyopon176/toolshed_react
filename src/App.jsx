@@ -16,6 +16,7 @@ const DashboardPage = lazy(() => import('./pages/DashboardPage'));
 const ProjectsPage = lazy(() => import('./pages/ProjectsPage'));
 const ProjectDetailsPage = lazy(() => import('./pages/ProjectDetailsPage'));
 const ProfilePage = lazy(() => import('./pages/ProfilePage'));
+const MyToolsPage = lazy(() => import('./pages/MyToolsPage'));
 const OfflinePage = lazy(() => import('./pages/OfflinePage'));
 
 const router = createBrowserRouter([
@@ -53,6 +54,7 @@ const router = createBrowserRouter([
               { path: ':projectId', element: <ProjectDetailsPage /> },
             ],
           },
+          { path: 'my-tools', element: <MyToolsPage /> },
           { path: 'profile', element: <ProfilePage /> },
         ],
       },

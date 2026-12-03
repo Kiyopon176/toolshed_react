@@ -1,5 +1,5 @@
 import { getDocsFromServer, getDocsFromCache, getDocFromServer, getDocFromCache } from 'firebase/firestore';
-import { OfflineError, isNetworkError } from './toolsService';
+import { OfflineError, isNetworkError } from './errors';
 
 /** Network-first query: server first, IndexedDB cache as fallback when the network is unavailable. */
 export async function readDocs(q) {

@@ -60,6 +60,14 @@ export default function DashboardPage() {
               tone={stats.overdue ? 'danger' : stats.openNow ? 'accent' : 'default'}
             />
             <StatCard label={t('dashboard.activeProjects')} value={stats.activeProjects} hint={t('dashboard.totalHint', { count: stats.projectsBudget.length })} icon="🗂️" />
+            <StatCard label={t('dashboard.earned')} value={formatMoney(stats.earned)} hint={t('dashboard.earnedHint')} icon="💰" tone="success" />
+            <StatCard
+              label={t('dashboard.ownerAction')}
+              value={stats.ownerNeedsAction}
+              hint={t('dashboard.ownerActionHint', { count: stats.ownerRentalsCount })}
+              icon="🔔"
+              tone={stats.ownerNeedsAction ? 'accent' : 'default'}
+            />
             <StatCard label={t('dashboard.budgetUsed')} value={`${stats.budgetUsedPct}%`} hint={t('dashboard.budgetHint')} icon="🎯" tone={stats.budgetUsedPct > 90 ? 'danger' : 'default'} />
           </div>
 

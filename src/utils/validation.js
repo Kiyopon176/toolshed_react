@@ -51,3 +51,26 @@ export function validateProject(v) {
   else if (budget > 100000) e.budget = 'validation.budgetTooLarge';
   return e;
 }
+
+export function validateTool(v) {
+  const e = {};
+  const name = v.name.trim();
+  if (!name) e.name = 'validation.toolNameRequired';
+  else if (name.length < 3 || name.length > 60) e.name = 'validation.toolNameLength';
+  if (!v.brand.trim()) e.brand = 'validation.brandRequired';
+  else if (v.brand.trim().length > 30) e.brand = 'validation.brandLong';
+  const desc = v.description.trim();
+  if (desc.length < 10) e.description = 'validation.descriptionShort';
+  else if (desc.length > 600) e.description = 'validation.descriptionLong600';
+  const price = Number(v.pricePerDay);
+  if (v.pricePerDay === '' || Number.isNaN(price) || price <= 0) e.pricePerDay = 'validation.pricePositive';
+  else if (price > 500) e.pricePerDay = 'validation.priceTooHigh';
+  const deposit = Number(v.deposit);
+  if (v.deposit === '' || Number.isNaN(deposit) || deposit < 0) e.deposit = 'validation.depositInvalid';
+  else if (deposit > 5000) e.deposit = 'validation.depositTooHigh';
+  const minDays = Number(v.minRentalDays);
+  if (!Number.isInteger(minDays) || minDays < 1 || minDays > 14) e.minRentalDays = 'validation.minDaysRange';
+  const weight = Number(v.weightKg);
+  if (v.weightKg === '' || Number.isNaN(weight) || weight <= 0 || weight > 200) e.weightKg = 'validation.weightRange';
+  return e;
+}

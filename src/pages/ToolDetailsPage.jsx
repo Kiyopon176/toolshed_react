@@ -40,7 +40,7 @@ function AuthedRentPanel({ tool, bookings, onRented }) {
 
 export default function ToolDetailsPage() {
   const { toolId } = useParams();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
   const { notify } = useToast();
   const { t, tEnum } = useI18n();
   const navigate = useNavigate();
@@ -113,7 +113,14 @@ export default function ToolDetailsPage() {
             <div>
               <h1 className="details__title">{tool.name}</h1>
               <p className="muted">
-                <span className="rating">★ {tool.rating.toFixed(1)}</span> · {t('details.reviews', { count: tool.reviewsCount })} · 📍 {tool.district}
+                {tool.reviewsCount ? (
+                  <>
+                    <span className="rating">★ {tool.rating.toFixed(1)}</span> · {t('details.reviews', { count: tool.reviewsCount })}
+                  </>
+                ) : (
+                  <span className="badge badge--accent">{t('tools.newListing')}</span>
+                )}{' '}
+                · 📍 {tool.district}
               </p>
             </div>
             <FavoriteButton tool={tool} withLabel />
@@ -159,7 +166,18 @@ export default function ToolDetailsPage() {
         </div>
 
         <aside className="details__aside">
-          {isAuthenticated ? (
+          {isAuthenticated && user.uid === tool.ownerId ? (
+            <div className="rent-panel card">
+              <h2 className="h3">{t('details.ownTitle')}</h2>
+              <p className="muted">{t('details.ownText')}</p>
+              <Link to="/my-tools" className="btn btn--primary btn--block">
+                {t('details.ownRequests')}
+              </Link>
+              <Link to="/my-tools?tab=listings" className="btn btn--ghost btn--block">
+                {t('details.ownEdit')}
+              </Link>
+            </div>
+          ) : isAuthenticated ? (
             <AuthedRentPanel tool={tool} bookings={upcoming} onRented={onRented} />
           ) : (
             <div className="rent-panel card">

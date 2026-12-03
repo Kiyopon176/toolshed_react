@@ -11,9 +11,18 @@ import {
   getDocFromServer,
   getDocFromCache,
   getCountFromServer,
+  addDoc,
+  updateDoc,
+  deleteDoc,
 } from 'firebase/firestore';
 import { db } from './firebase';
+import { NotFoundError, OfflineError, AppError, isNetworkError } from './errors';
+import { readDocs } from './firestoreHelpers';
+
+export { NotFoundError, OfflineError, AppError, isNetworkError };
 import { SORT_OPTIONS, PAGE_SIZES, DISTRICTS, CATEGORIES } from './models';
+import { priceTierOf, buildSearchTokens, categorySearchWords } from '../utils/toolText';
+import { isOpen } from '../utils/rentalLogic';
 
 /**
  * Tools API — the primary entity.
@@ -36,37 +45,9 @@ const responseCache = new Map(); // key -> { value, time }
 const inFlight = new Map(); // key -> Promise
 const cursorCache = new Map(); // `${filterKey}|${page}` -> last DocumentSnapshot of that page
 
-export class NotFoundError extends Error {
-  constructor(message = 'Not found') {
-    super(message);
-    this.name = 'NotFoundError';
-  }
-}
-
-export class OfflineError extends Error {
-  /** @param {string} key  i18n key of the message */
-  constructor(key = 'errors.offline') {
-    super(key);
-    this.name = 'OfflineError';
-    this.i18n = { key };
-  }
-}
-
-/** Error carrying an i18n descriptor, so the UI can show it in the current language. */
-export class AppError extends Error {
-  constructor(key, params) {
-    super(key);
-    this.name = 'AppError';
-    this.i18n = { key, params };
-  }
-}
 
 const toTool = (snap) => ({ id: snap.id, ...snap.data() });
 
-/** True for failures caused by the network (offline, server unreachable) — not for permission or query errors. */
-export function isNetworkError(err) {
-  return !navigator.onLine || err?.code === 'unavailable' || err?.code === 'deadline-exceeded' || err?.name === 'OfflineError';
-}
 
 /** Network-first read of a query: server, then local cache (only when the network failed). */
 async function fetchDocs(q) {
@@ -107,8 +88,9 @@ export function invalidateToolsCache() {
 export function searchTokenOf(q) {
   const words = (q || '')
     .toLowerCase()
-    .split(/[^a-z0-9äöü]+/i)
-    .filter((w) => w.length >= 2);
+    .split(/[^a-z0-9äöüа-яёәғқңөұүһі]+/i)
+    .filter((w) => w.length >= 2)
+    .map((w) => w.slice(0, 20)); // tokens are stored up to 20 chars
   if (!words.length) return null;
   return words.sort((a, b) => b.length - a.length)[0];
 }
@@ -257,4 +239,80 @@ export function getCatalogBreakdown() {
     ]);
     return { byDistrict, byCategory, fromCache: false };
   });
+}
+
+// ---------------------------------------------------------------------------
+// My listings — neighbours put their own tools up for rent (owner-side CRUD).
+// Derived fields (search tokens, price tier, lowercase name) are computed here,
+// so the catalog query above works for user-created tools exactly like for seeded ones.
+// ---------------------------------------------------------------------------
+
+function toolPayload(data) {
+  const name = data.name.trim();
+  const brand = data.brand.trim();
+  const pricePerDay = Number(data.pricePerDay);
+  return {
+    name,
+    nameLower: name.toLowerCase(),
+    brand,
+    model: (data.model || '').trim() || '—',
+    category: data.category,
+    description: data.description.trim(),
+    features: data.features
+      .split(/[\n,]/)
+      .map((f) => f.trim())
+      .filter(Boolean)
+      .slice(0, 8),
+    pricePerDay,
+    priceTier: priceTierOf(pricePerDay),
+    deposit: Number(data.deposit),
+    condition: data.condition,
+    powerSource: data.powerSource,
+    district: data.district,
+    deliveryAvailable: Boolean(data.deliveryAvailable),
+    minRentalDays: Number(data.minRentalDays),
+    weightKg: Number(data.weightKg),
+    image: `/img/tools/${data.category}.svg`,
+    searchTokens: buildSearchTokens(name, brand, categorySearchWords(data.category)),
+  };
+}
+
+export async function listMyTools(uid) {
+  const { docs, fromCache } = await readDocs(query(toolsCol, where('ownerId', '==', uid)));
+  return { items: docs.sort((a, b) => b.createdAt - a.createdAt), fromCache };
+}
+
+export async function createTool(user, data) {
+  if (!navigator.onLine) throw new OfflineError('errors.offlineWrite');
+  const now = Date.now();
+  const tool = {
+    ...toolPayload(data),
+    ownerId: user.uid,
+    ownerName: user.displayName || user.email,
+    rating: 0,
+    reviewsCount: 0,
+    createdAt: now,
+    updatedAt: now,
+  };
+  const ref = await addDoc(toolsCol, tool);
+  invalidateToolsCache();
+  return { id: ref.id, ...tool };
+}
+
+export async function updateTool(toolId, data) {
+  if (!navigator.onLine) throw new OfflineError('errors.offlineWrite');
+  const changes = { ...toolPayload(data), updatedAt: Date.now() };
+  await updateDoc(doc(db, 'tools', toolId), changes);
+  invalidateToolsCache();
+  return changes;
+}
+
+/** A listing cannot be removed while someone has an open rental for it. */
+export async function deleteTool(uid, toolId) {
+  if (!navigator.onLine) throw new OfflineError('errors.offlineWrite');
+  const { docs } = await readDocs(query(collection(db, 'rentals'), where('ownerId', '==', uid), where('toolId', '==', toolId)));
+  const open = docs.filter(isOpen);
+  if (open.length) throw new AppError('errors.toolHasRentals', { count: open.length });
+  await deleteDoc(doc(db, 'tools', toolId));
+  invalidateToolsCache();
 }

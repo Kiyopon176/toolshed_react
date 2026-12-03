@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useFetch } from './useFetch';
-import { listRentals } from '../services/rentalsService';
+import { listRentals, listOwnerRentals } from '../services/rentalsService';
 import { listProjects } from '../services/projectsService';
 import { getCatalogBreakdown } from '../services/toolsService';
 import { computeDashboardStats, filterByPeriod } from '../services/statsService';
@@ -12,8 +12,8 @@ export function useDashboard(period) {
   const uid = user?.uid;
   const data = useFetch(
     async () => {
-      const [rentals, projects] = await Promise.all([listRentals(uid), listProjects(uid)]);
-      return { rentals: rentals.items, projects: projects.items };
+      const [rentals, projects, ownerRentals] = await Promise.all([listRentals(uid), listProjects(uid), listOwnerRentals(uid)]);
+      return { rentals: rentals.items, projects: projects.items, ownerRentals: ownerRentals.items };
     },
     [uid],
     { enabled: Boolean(uid) },
@@ -25,6 +25,7 @@ export function useDashboard(period) {
     return computeDashboardStats({
       rentals: filterByPeriod(data.data.rentals, period),
       projects: data.data.projects,
+      ownerRentals: filterByPeriod(data.data.ownerRentals, period),
     });
   }, [data.data, period]);
 

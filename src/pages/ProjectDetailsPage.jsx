@@ -13,6 +13,7 @@ import { PageLoader, ErrorState, EmptyState } from '../components/ui/Feedback';
 import { StatCard, ProgressBar } from '../components/ui/Stats';
 import NotFoundPage from './NotFoundPage';
 import { formatMoney } from '../utils/format';
+import { isCharged, isOpen } from '../utils/rentalLogic';
 import { formatDate } from '../utils/dates';
 import { dataErrorMessage } from '../services/firestoreHelpers';
 
@@ -30,14 +31,14 @@ export default function ProjectDetailsPage() {
   // After a return/cancel the project budget changes on the server → refetch it.
   const { reload: reloadProject } = project;
   const onRentalChange = useCallback(() => reloadProject(), [reloadProject]);
-  const { rentals: list, busyId, returnRental, cancel } = useRentals({ initial: rentals, onChange: onRentalChange });
+  const { rentals: list, busyId, run } = useRentals({ initial: rentals, onChange: onRentalChange });
 
   const summary = useMemo(() => {
-    const charged = list.filter((r) => r.status !== 'cancelled');
+    const charged = list.filter(isCharged);
     return {
       tools: new Set(charged.map((r) => r.toolId)).size,
       days: charged.reduce((s, r) => s + r.days, 0),
-      open: list.filter((r) => ['active', 'overdue', 'upcoming'].includes(r.phase)).length,
+      open: list.filter(isOpen).length,
       lateFees: charged.reduce((s, r) => s + (r.lateFee || 0), 0),
     };
   }, [list]);
@@ -147,7 +148,7 @@ export default function ProjectDetailsPage() {
             {t('projectDetails.emptyText', { title: p.title })}
           </EmptyState>
         )}
-        {list.length > 0 && <RentalList rentals={list} busyId={busyId} onReturn={returnRental} onCancel={cancel} showProject={false} />}
+        {list.length > 0 && <RentalList rentals={list} busyId={busyId} onAction={run} showProject={false} />}
       </section>
 
       <Modal open={editing} title={t('projects.editTitle')} onClose={() => setEditing(false)}>

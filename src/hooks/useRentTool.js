@@ -1,13 +1,13 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { rentTool } from '../services/rentalsService';
+import { requestRental } from '../services/rentalsService';
 import { validateRental } from '../utils/rentalLogic';
 import { todayISO, addDays } from '../utils/dates';
 import { dataErrorMessage } from '../services/firestoreHelpers';
 import { useI18n } from '../i18n/I18nContext';
 
 /**
- * Business-logic hook behind the "Rent for a project" form.
+ * Business-logic hook behind the "Request to rent for a project" form (step 1 of the handshake).
  * Computes a live price quote and validation (availability, budget, min days)
  * and submits the rental operation.
  */
@@ -25,9 +25,9 @@ export function useRentTool({ tool, projects, bookings, onRented }) {
   const project = useMemo(() => projects.find((p) => p.id === form.projectId) || null, [projects, form.projectId]);
 
   const validation = useMemo(
-    () => validateRental({ tool, project, startDate: form.startDate, endDate: form.endDate, bookings }),
+    () => validateRental({ tool, project, startDate: form.startDate, endDate: form.endDate, bookings, userId: user?.uid }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [tool, project, form.startDate, form.endDate, bookings, lang],
+    [tool, project, form.startDate, form.endDate, bookings, user?.uid, lang],
   );
 
   const setField = useCallback((name, value) => {
@@ -40,7 +40,7 @@ export function useRentTool({ tool, projects, bookings, onRented }) {
     if (!validation.isValid) return null;
     setStatus({ submitting: true, error: null, success: null });
     try {
-      const rental = await rentTool({ user, tool, projectId: form.projectId, ...form });
+      const rental = await requestRental({ user, tool, projectId: form.projectId, ...form });
       setStatus({ submitting: false, error: null, success: rental });
       setTouched(false);
       onRented?.(rental);

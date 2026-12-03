@@ -12,7 +12,7 @@ import { FormField, SubmitButton } from '../components/ui/FormField';
 import { PageLoader, ErrorState, EmptyState, Alert } from '../components/ui/Feedback';
 import { StatCard } from '../components/ui/Stats';
 import { categoryIcon, DISTRICTS } from '../services/models';
-import { PHASES } from '../utils/rentalLogic';
+import { PHASES, isCharged, chargedAmount } from '../utils/rentalLogic';
 import { formatMoney, initialsOf } from '../utils/format';
 import { formatTimestamp } from '../utils/dates';
 import { dataErrorMessage } from '../services/firestoreHelpers';
@@ -75,7 +75,7 @@ export default function ProfilePage() {
   const { user, updateProfile } = useAuth();
   const { favorites, loading: favLoading, error: favError, removeFavorite, updateNote } = useFavorites();
   const { notify } = useToast();
-  const { rentals, loading, error, reload, busyId, returnRental, cancel } = useRentals();
+  const { rentals, loading, error, reload, busyId, run } = useRentals();
   const [searchParams, setSearchParams] = useSearchParams();
   const tab = TABS.includes(searchParams.get('tab')) ? searchParams.get('tab') : 'overview';
   const phase = PHASES.includes(searchParams.get('phase')) ? searchParams.get('phase') : '';
@@ -89,11 +89,11 @@ export default function ProfilePage() {
   const [profileMsg, setProfileMsg] = useState(null);
 
   const stats = useMemo(() => {
-    const charged = rentals.filter((r) => r.status !== 'cancelled');
+    const charged = rentals.filter(isCharged);
     return {
       count: charged.length,
-      spent: charged.reduce((s, r) => s + r.total + (r.lateFee || 0), 0),
-      open: rentals.filter((r) => ['active', 'overdue'].includes(r.phase)).length,
+      spent: charged.reduce((s, r) => s + chargedAmount(r), 0),
+      open: rentals.filter((r) => ['handover', 'active', 'overdue', 'returning'].includes(r.phase)).length,
     };
   }, [rentals]);
 
@@ -249,7 +249,7 @@ export default function ProfilePage() {
               }
             />
           )}
-          {visibleRentals.length > 0 && <RentalList rentals={visibleRentals} busyId={busyId} onReturn={returnRental} onCancel={cancel} />}
+          {visibleRentals.length > 0 && <RentalList rentals={visibleRentals} busyId={busyId} onAction={run} />}
         </section>
       )}
     </div>

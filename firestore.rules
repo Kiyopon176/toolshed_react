@@ -2,7 +2,7 @@ rules_version = '2';
 
 // ToolShed security rules.
 // The React ProtectedRoute only hides pages — these rules are what actually
-// protect the data on the server.
+// protect the data and enforce the rental workflow on the server.
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -14,46 +14,97 @@ service cloud.firestore {
       return signedIn() && request.auth.uid == uid;
     }
 
-    // ---------- Primary entity: tools catalog (public, read-only for renters) ----------
+    function changedOnly(keys) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys);
+    }
+
+    // ---------- Primary entity: tools catalog ----------
+    // Anyone can browse; a neighbour can list, edit and remove only their own tools.
+    function validTool(t) {
+      return t.name is string && t.name.size() >= 3 && t.name.size() <= 60
+        && t.brand is string && t.brand.size() >= 1 && t.brand.size() <= 30
+        && t.category in ['drills', 'saws', 'sanders', 'garden', 'ladders', 'cleaning', 'painting', 'measuring', 'automotive', 'plumbing']
+        && t.condition in ['new', 'excellent', 'good', 'fair']
+        && t.powerSource in ['corded', 'battery', 'gas', 'manual']
+        && t.priceTier in ['budget', 'standard', 'premium']
+        && t.pricePerDay is number && t.pricePerDay > 0 && t.pricePerDay <= 500
+        && t.deposit is number && t.deposit >= 0 && t.deposit <= 5000
+        && t.minRentalDays is number && t.minRentalDays >= 1 && t.minRentalDays <= 14
+        && t.description is string && t.description.size() <= 600
+        && t.searchTokens is list;
+    }
+
     match /tools/{toolId} {
       allow read: if true;
-      // Neighbours can list their own tools (used by the seed script).
       allow create: if signedIn()
         && request.resource.data.ownerId == request.auth.uid
-        && request.resource.data.name is string
-        && request.resource.data.name.size() > 2
-        && request.resource.data.pricePerDay is number
-        && request.resource.data.pricePerDay > 0;
-      allow update, delete: if signedIn() && resource.data.ownerId == request.auth.uid;
+        && validTool(request.resource.data);
+      allow update: if signedIn()
+        && resource.data.ownerId == request.auth.uid
+        && request.resource.data.ownerId == resource.data.ownerId
+        && validTool(request.resource.data);
+      allow delete: if signedIn() && resource.data.ownerId == request.auth.uid;
     }
 
     // ---------- Public availability calendar ----------
-    // Contains only dates (no user info) so renters can check overlaps.
-    // Document id == rental id; only the owner of that rental may write it.
+    // Only dates (no personal data). Document id == rental id.
+    // The renter creates it with the request; renter or owner of that rental may release it.
     match /toolBookings/{rentalId} {
       allow read: if true;
       allow create: if signedIn()
         && getAfter(/databases/$(database)/documents/rentals/$(rentalId)).data.userId == request.auth.uid
-        && request.resource.data.keys().hasOnly(['toolId', 'startDate', 'endDate', 'active']);
+        && request.resource.data.keys().hasOnly(['toolId', 'startDate', 'endDate', 'active'])
+        && request.resource.data.active == true;
       allow update: if signedIn()
-        && get(/databases/$(database)/documents/rentals/$(rentalId)).data.userId == request.auth.uid
-        && request.resource.data.keys().hasOnly(['toolId', 'startDate', 'endDate', 'active']);
+        && request.auth.uid in [
+          get(/databases/$(database)/documents/rentals/$(rentalId)).data.userId,
+          get(/databases/$(database)/documents/rentals/$(rentalId)).data.ownerId
+        ]
+        && changedOnly(['active']);
       allow delete: if false;
     }
 
-    // ---------- Business entity: rentals (private per user) ----------
+    // ---------- Business entity: rentals with a double handshake ----------
+    // Renter: requested → (cancel) | handover → active ("received") | active → returning ("returned")
+    // Owner:  requested → approved | rejected, approved → handover ("handed over"), returning → returned ("got it back")
+    function renterTransition() {
+      let before = resource.data.status;
+      let after = request.resource.data.status;
+      return request.auth.uid == resource.data.userId && (
+        (before in ['requested', 'approved'] && after == 'cancelled' && changedOnly(['status', 'updatedAt', 'cancelledAt']))
+        || (before == 'handover' && after == 'active' && changedOnly(['status', 'updatedAt', 'receivedAt']))
+        || (before == 'active' && after == 'returning' && changedOnly(['status', 'updatedAt', 'returnedOn', 'returnMarkedAt']))
+      );
+    }
+
+    function ownerTransition() {
+      let before = resource.data.status;
+      let after = request.resource.data.status;
+      return request.auth.uid == resource.data.ownerId && (
+        (before == 'requested' && after in ['approved', 'rejected'] && changedOnly(['status', 'updatedAt', 'decidedAt']))
+        || (before == 'approved' && after == 'handover' && changedOnly(['status', 'updatedAt', 'handedOverAt']))
+        || (before == 'returning' && after == 'returned'
+            && changedOnly(['status', 'updatedAt', 'lateFee', 'returnedAt'])
+            && request.resource.data.lateFee is number && request.resource.data.lateFee >= 0)
+      );
+    }
+
     match /rentals/{rentalId} {
-      allow read: if signedIn() && resource.data.userId == request.auth.uid;
+      // Both sides of the deal can see it; nobody else.
+      allow read: if signedIn()
+        && (resource.data.userId == request.auth.uid || resource.data.ownerId == request.auth.uid);
       allow create: if signedIn()
         && request.resource.data.userId == request.auth.uid
-        && request.resource.data.total is number
+        && request.resource.data.status == 'requested'
+        && request.resource.data.lateFee == 0
+        // the owner must be the real owner of the tool, and you cannot rent your own tool
+        && request.resource.data.ownerId == get(/databases/$(database)/documents/tools/$(request.resource.data.toolId)).data.ownerId
+        && request.resource.data.ownerId != request.auth.uid
+        && request.resource.data.total is number && request.resource.data.total > 0
         && request.resource.data.startDate is string
         && request.resource.data.endDate is string
         && request.resource.data.endDate >= request.resource.data.startDate;
-      allow update: if signedIn()
-        && resource.data.userId == request.auth.uid
-        && request.resource.data.userId == resource.data.userId
-        && request.resource.data.toolId == resource.data.toolId;
+      allow update: if signedIn() && (renterTransition() || ownerTransition());
       allow delete: if false;
     }
 

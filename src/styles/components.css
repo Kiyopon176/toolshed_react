@@ -1118,3 +1118,167 @@ button.chip:hover {
     justify-self: end;
   }
 }
+
+/* ---------- Double handshake progress ---------- */
+.handshake {
+  list-style: none;
+  padding: 0;
+  margin: 0.6rem 0 0.2rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0;
+  counter-reset: none;
+}
+
+.handshake__step {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--c-muted);
+}
+
+.handshake__step:not(:last-child)::after {
+  content: '';
+  width: 18px;
+  height: 2px;
+  margin: 0 0.35rem;
+  background: var(--c-border);
+  border-radius: 2px;
+}
+
+.handshake__step.is-done:not(:last-child)::after {
+  background: var(--c-primary);
+}
+
+.handshake__dot {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  font-size: 0.7rem;
+  background: var(--c-surface-2);
+  border: 1px solid var(--c-border);
+}
+
+.handshake__step.is-done .handshake__dot {
+  background: var(--c-primary);
+  border-color: var(--c-primary);
+  color: #fff;
+}
+
+.handshake__step.is-current {
+  color: var(--c-text);
+}
+
+.handshake__step.is-current .handshake__dot {
+  border: 2px solid var(--c-accent);
+  background: var(--c-accent-50);
+  color: var(--c-accent-text);
+}
+
+.rental__waiting {
+  margin: 0.35rem 0 0;
+  color: var(--c-info-text);
+}
+
+.rental__actions {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.badge--phase-requested,
+.badge--phase-approved {
+  background: var(--c-info-50);
+  color: var(--c-info);
+}
+
+.badge--phase-handover,
+.badge--phase-returning {
+  background: var(--c-warn-50);
+  color: var(--c-warn-text);
+}
+
+.badge--phase-rejected {
+  background: var(--c-danger-50);
+  color: var(--c-danger);
+}
+
+.rental--rejected {
+  opacity: 0.7;
+}
+
+/* ---------- My tools ---------- */
+.my-tools {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.my-tool {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 1rem;
+  align-items: center;
+  padding: 0.9rem 1rem;
+}
+
+.my-tool__img {
+  width: 96px;
+  height: 60px;
+  object-fit: cover;
+  border-radius: 10px;
+}
+
+.my-tool__title {
+  font-weight: 700;
+  color: var(--c-text);
+  text-decoration: none;
+}
+
+.my-tool__title:hover {
+  color: var(--c-primary);
+}
+
+.my-tool__main p {
+  margin: 0.15rem 0 0;
+}
+
+.my-tool__actions {
+  display: flex;
+  gap: 0.4rem;
+}
+
+@media (max-width: 600px) {
+  .my-tool {
+    grid-template-columns: auto 1fr;
+  }
+
+  .my-tool__actions {
+    grid-column: 1 / -1;
+    justify-content: flex-end;
+  }
+}
+
+.modal--lg {
+  max-width: 720px;
+}
+
+.form-row--3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (max-width: 620px) {
+  .form-row--3 {
+    grid-template-columns: 1fr;
+  }
+}
+
+.form-checkbox {
+  align-self: end;
+  min-height: 44px;
+}

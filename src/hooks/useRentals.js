@@ -1,43 +1,68 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useFetch } from './useFetch';
-import { listRentals, returnTool, cancelRental } from '../services/rentalsService';
+import * as api from '../services/rentalsService';
 import { rentalPhase, lateFeeFor } from '../utils/rentalLogic';
 
+/** Maps "role.action" to the service call. */
+const ACTIONS = {
+  renter: { cancel: api.cancelRental, confirmReceipt: api.confirmReceipt, markReturned: api.markReturned },
+  owner: { approve: api.approveRental, reject: api.rejectRental, handOver: api.handOver, confirmReturn: api.confirmReturn },
+};
+
 /**
- * Business-logic hook for the user's rentals: list, filter by phase,
- * return a tool (with late fee) and cancel an upcoming rental.
- * `onChange` lets a parent (e.g. a project page) refresh related data.
+ * Shared business-logic hook for both sides of a rental.
+ * Adds derived fields (phase, pending late fee) and runs handshake actions,
+ * updating the local list after each step without refetching.
  */
-export function useRentals({ initial, onChange } = {}) {
-  const { user } = useAuth();
-  const uid = user?.uid;
-  const fetched = useFetch(() => listRentals(uid), [uid], { enabled: Boolean(uid) && !initial });
-  const source = initial ?? fetched;
+function useRentalActions(role, source, onChange) {
   const [busyId, setBusyId] = useState(null);
+  const { setData } = source;
 
   const items = useMemo(
-    () => (source.data?.items || []).map((r) => ({ ...r, phase: rentalPhase(r), pendingLateFee: lateFeeFor(r) })),
+    () =>
+      (source.data?.items || []).map((r) => ({
+        ...r,
+        phase: rentalPhase(r),
+        pendingLateFee: lateFeeFor(r, r.returnedOn || undefined),
+      })),
     [source.data],
   );
 
-  const apply = useCallback(
-    async (rental, action) => {
+  const run = useCallback(
+    async (action, rental) => {
       setBusyId(rental.id);
       try {
-        const updated = await action(uid, rental);
-        source.setData((d) => ({ ...d, items: d.items.map((r) => (r.id === rental.id ? updated : r)) }));
-        onChange?.(updated);
+        const updated = await ACTIONS[role][action](rental);
+        setData((d) => ({ ...d, items: d.items.map((r) => (r.id === rental.id ? updated : r)) }));
+        onChange?.(updated, action);
         return updated;
       } finally {
         setBusyId(null);
       }
     },
-    [uid, source, onChange],
+    [role, setData, onChange],
   );
 
-  const returnRental = useCallback((rental) => apply(rental, returnTool), [apply]);
-  const cancel = useCallback((rental) => apply(rental, cancelRental), [apply]);
+  return { items, busyId, run };
+}
 
-  return { rentals: items, loading: source.loading, error: source.error, reload: source.reload, busyId, returnRental, cancel };
+/** Rentals where I am the renter (profile, project page). Pass `initial` to reuse an already loaded list. */
+export function useRentals({ initial, onChange } = {}) {
+  const { user } = useAuth();
+  const uid = user?.uid;
+  const fetched = useFetch(() => api.listRentals(uid), [uid], { enabled: Boolean(uid) && !initial });
+  const source = initial ?? fetched;
+  const { items, busyId, run } = useRentalActions('renter', source, onChange);
+  return { rentals: items, loading: source.loading, error: source.error, reload: source.reload, busyId, run };
+}
+
+/** Rentals of my tools — what neighbours requested from me. */
+export function useOwnerRentals({ onChange } = {}) {
+  const { user } = useAuth();
+  const uid = user?.uid;
+  const source = useFetch(() => api.listOwnerRentals(uid), [uid], { enabled: Boolean(uid) });
+  const { items, busyId, run } = useRentalActions('owner', source, onChange);
+  const needsAction = useMemo(() => items.filter((r) => ['requested', 'approved', 'returning'].includes(r.status)).length, [items]);
+  return { rentals: items, loading: source.loading, error: source.error, reload: source.reload, busyId, run, needsAction };
 }

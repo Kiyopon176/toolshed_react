@@ -16,7 +16,8 @@ It is an installable **PWA** that keeps working offline with the data it already
 | **URL state** | Search, filters, sort, page and page size live in the query string (`useSearchParams`). They survive refresh and back/forward navigation, and links can be shared |
 | **Tool details** | Separate request by id. 12+ fields, features, public availability calendar, save to favourites, rent panel |
 | **Projects** (secondary entity, full CRUD) | Create, edit, delete projects (title, description, type, status, dates, budget) with validation, loading, error and success feedback. Changes persist in Firestore |
-| **Rentals** (business operation) | Rent a tool for a project. Checks the dates, overlap with other bookings, minimum days, a 30-day maximum and the remaining budget. Applies −10% from 3 days and −20% from 7 days, and charges the cost to the project. **Return** the tool (1.5× late fee if overdue), or **cancel** an upcoming booking (full refund to the budget). Deleting a project is blocked while tools are still out |
+| **Rentals** (business operation, double handshake) | The renter requests a tool for a project. Dates, overlaps, minimum days, the 30-day maximum and the remaining budget are checked, and long rentals get −10%/−20%. The **owner approves or rejects** the request. Then the **owner marks the tool handed over and the renter confirms receipt**. Later the **renter marks it returned and the owner confirms**; at that point a late fee (1.5× per day) is charged if the return was late. The renter can cancel until the hand-over. Every status transition, and who may make it, is enforced in `firestore.rules` |
+| **My tools** (owner side) | Neighbours list their own tools (create/edit/delete, validated on the client and in the rules). An inbox of incoming requests has filters (needs action / open / history). Earnings and requests to handle appear on the dashboard. A listing cannot be deleted while it has open rentals |
 | **Saved tools** (personalised) | Guests save tools in localStorage. Signed-in users save them in Firestore, with an editable note per tool. Guest favourites merge into the account on login |
 | **Auth** | Firebase Authentication (email/password). Signup checks the email format, password rules (8+ characters, a number, a special character) and confirmation. Login, logout, a persistent session, protected routes that redirect to `/login` and come back afterwards |
 | **Profile** | Account info, editable display name and home district, activity stats, saved tools, rental history filtered by status |
@@ -138,7 +139,7 @@ The backend is **Cloud Firestore**, accessed through the service modules. The ru
 | `users/{uid}` | owner only | Profile (displayName, email, district) |
 | `users/{uid}/projects/{projectId}` | owner only | Secondary entity |
 | `users/{uid}/favorites/{toolId}` | owner only | Saved tools + note |
-| `rentals/{rentalId}` | only the user whose `userId` matches | Rentals (business entity) |
+| `rentals/{rentalId}` | renter (`userId`) and owner (`ownerId`) only; status transitions validated per side | Rentals (business entity) |
 | `toolBookings/{rentalId}` | public read, write only by the rental's owner | Availability calendar: dates only, no personal data |
 
 The full field-level schemas are documented in [`src/services/models.js`](src/services/models.js).

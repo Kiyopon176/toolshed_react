@@ -27,9 +27,13 @@ function ToolCardBase({ tool }) {
               {formatMoney(tool.pricePerDay)}
               <small>{t('common.perDay')}</small>
             </span>
-            <span className="rating" aria-label={t('tools.ratedAria', { rating: tool.rating })}>
-              ★ {tool.rating.toFixed(1)}
-            </span>
+            {tool.reviewsCount ? (
+              <span className="rating" aria-label={t('tools.ratedAria', { rating: tool.rating })}>
+                ★ {tool.rating.toFixed(1)}
+              </span>
+            ) : (
+              <span className="badge badge--accent">{t('tools.newListing')}</span>
+            )}
           </div>
         </div>
       </Link>

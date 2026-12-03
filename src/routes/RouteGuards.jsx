@@ -17,10 +17,11 @@ export function ProtectedRoute() {
 
 /** Login / signup are only for guests; signed-in users are sent on to where they came from. */
 export function GuestOnlyRoute() {
-  const { isAuthenticated, initializing } = useAuth();
+  const { isAuthenticated, initializing, signingUp } = useAuth();
   const location = useLocation();
   const { t } = useI18n();
   if (initializing) return <PageLoader label={t('feedback.checkingSession')} />;
-  if (isAuthenticated) return <Navigate to={location.state?.from || '/dashboard'} replace />;
+  // During signup the page itself navigates once the profile is saved.
+  if (isAuthenticated && !signingUp) return <Navigate to={location.state?.from || '/dashboard'} replace />;
   return <Outlet />;
 }
